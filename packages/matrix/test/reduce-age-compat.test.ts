@@ -91,11 +91,11 @@ describe('возрастное кольцо', () => {
     expect(Math.abs(age - 30)).toBeLessThan(0.01);
   });
 
-  it('personalYear детерминирован и в диапазоне', () => {
-    const py = personalYear({ day: 21, month: 3, year: 1995 }, 2026);
-    expect(py).toBe(reduce(21 + 3 + reduce(digitSum(2026))));
-    expect(py).toBeGreaterThanOrEqual(1);
-    expect(py).toBeLessThanOrEqual(22);
+  it('personalYear: фиксированное ожидание, не тавтология', () => {
+    // 21 + 3 + reduce(digitSum(2026)=10) = 34 → 7
+    expect(personalYear({ day: 21, month: 3, year: 1995 }, 2026)).toBe(7);
+    // 29.12 → 11 + 12 + reduce(2+0+2+7=11) = 34 → 7
+    expect(personalYear({ day: 29, month: 12, year: 2001 }, 2027)).toBe(7);
   });
 });
 
