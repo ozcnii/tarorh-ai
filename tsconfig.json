@@ -1,0 +1,15 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/shared" },
+    { "path": "packages/matrix" },
+    { "path": "packages/core" },
+    { "path": "packages/db" },
+    { "path": "packages/llm" },
+    { "path": "packages/payments" },
+    { "path": "packages/storage" },
+    { "path": "packages/render" },
+    { "path": "apps/app" },
+    { "path": "apps/worker" }
+  ]
+}

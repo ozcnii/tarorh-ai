@@ -1,0 +1,2 @@
+// @taroth/matrix — заглушка каркаса (фича 00); наполняется своей фичей по трекеру
+export const PACKAGE_NAME = '@taroth/matrix' as const;

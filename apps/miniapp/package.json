@@ -1,0 +1,7 @@
+{
+  "name": "@taroth/miniapp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Заглушка. Vite + React + Telegram UI Kit появятся в фиче 06 (см. docs/implementation/06-miniapp.md)"
+}
