@@ -1,6 +1,6 @@
 # Трекер реализации
 
-> Учёт статуса всех фич из [system-design.md](../system-design.md) (v1.3).
+> Учёт статуса всех фич из [system-design.md](../system-design.md) (v1.6).
 > На каждую фичу — свой файл с deep plan. Правила ведения — внизу.
 >
 > Обновлено: 11.06.2026
@@ -75,7 +75,7 @@
 
 ## Связанные документы
 
-- [system-design.md](../system-design.md) — архитектура (v1.3)
+- [system-design.md](../system-design.md) — архитектура (v1.6)
 - [decisions.md](../decisions.md) — продуктовые решения (главнее PRD)
 - [algorithm.md](../algorithm.md) — канонический алгоритм
 - [admin-panel.md](../admin-panel.md) — требования к админке
