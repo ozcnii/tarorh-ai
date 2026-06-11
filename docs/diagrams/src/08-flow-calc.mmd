@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant U as Пользователь
+    participant MA as MiniApp
+    participant APP as app
+    participant M as core-calc
+    participant R as Redis
+    participant W as worker
+    participant TG as Telegram
+
+    U->>MA: дата рождения
+    MA->>APP: POST /matrices + initData
+    APP->>M: calculatePersonal(date)
+    M-->>APP: позиции
+    alt Free
+        APP->>R: эфемерно, TTL 24 ч
+    else Подписчик
+        APP->>APP: персист в PostgreSQL
+    end
+    APP->>W: задача q-render-png
+    APP-->>MA: позиции + шаблонный разбор без LLM
+    W->>TG: PNG + кнопки Поделиться / Сохранить / Расширить
+    opt Расширить разбор (Light+)
+        APP->>W: задача q-llm
+        W->>TG: развёрнутый ИИ-разбор
+    end
+    opt Сохранить на Free
+        APP-->>MA: paywall с тарифами
+    end

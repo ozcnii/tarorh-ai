@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant CR as worker-cron
+    participant S as core-settings
+    participant D as core-daily-arcana
+    participant LLM as llm
+    participant TG as Telegram
+
+    CR->>CR: каждый час — у кого сейчас 8:00 локального времени
+    CR->>S: расписание Free из админки, дефолт пятница
+    loop по пользователям с opt-in
+        alt Free и сегодня день рассылки
+            D->>TG: общий аркан дня, шаблонный текст
+        else Light и выше
+            D->>D: персональный аркан по возрастной точке и дате
+            D->>LLM: короткое толкование
+            D->>TG: push, дедуп по userId и date
+        end
+    end

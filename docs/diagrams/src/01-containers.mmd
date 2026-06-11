@@ -1,0 +1,27 @@
+flowchart TB
+    TG[Telegram]
+    MA[Mini App]
+
+    subgraph SRV["Сервер · Docker Compose"]
+        NGINX[nginx]
+        APP["app · Fastify + grammY"]
+        RD[("Redis + очереди")]
+        WORKER["worker · BullMQ + cron"]
+        PG[("PostgreSQL 16")]
+        NGINX --> APP
+        APP --> RD
+        RD --> WORKER
+        APP --> PG
+        WORKER --> PG
+    end
+
+    FS[("Файлы LocalFS или S3")]
+    LLMP[LLM-провайдеры]
+
+    TG -->|webhook| NGINX
+    MA -->|REST + SSE| NGINX
+    APP -->|Bot API| TG
+    APP --> LLMP
+    WORKER --> LLMP
+    APP --> FS
+    WORKER --> FS

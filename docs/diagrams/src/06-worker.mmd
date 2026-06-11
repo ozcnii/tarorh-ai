@@ -1,0 +1,33 @@
+flowchart LR
+    subgraph CRON[cron]
+        C1[hourly аркан дня]
+        C2[daily напоминания и канал]
+        C3[weekly-monthly дневник]
+        C4[monthly PDF Premium]
+    end
+
+    subgraph QUEUES[очереди BullMQ]
+        Q1[q-render-png]
+        Q2[q-render-pdf]
+        Q3[q-llm]
+        Q4[q-notify]
+        Q5[q-deletion]
+    end
+
+    subgraph CONSUMERS[консьюмеры]
+        W1[render-png]
+        W2[render-pdf]
+        W3[llm-jobs]
+        W4[notify]
+        W5[deletion]
+    end
+
+    C1 --> Q4
+    C2 --> Q4
+    C3 --> Q3
+    C4 --> Q2
+    Q1 --> W1
+    Q2 --> W2
+    Q3 --> W3
+    Q4 --> W4
+    Q5 --> W5

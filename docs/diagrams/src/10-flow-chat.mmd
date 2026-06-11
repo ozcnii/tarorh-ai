@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant U as Пользователь
+    participant BOT as bot expert-mode
+    participant L as core-limits
+    participant C as core-chat
+    participant LLM as llm-адаптер
+
+    U->>BOT: кнопка Спросить эксперта
+    BOT->>U: режим эксперта включён, задавай вопрос
+    U->>BOT: вопрос обычным сообщением
+    BOT->>L: тариф? лимит 50 или 500 в день? rate 1 в 3 сек?
+    alt лимит исчерпан
+        BOT-->>U: paywall или приходите завтра
+    else ок
+        BOT->>C: промпт + позиции матрицы + 10 последних сообщений
+        C->>LLM: stream, провайдер по конфигу, fallback
+        BOT->>U: первый чанк ответа за 3 сек
+        loop пока идёт генерация
+            BOT->>U: editMessageText каждые 2 сек, дописывание ответа
+        end
+        BOT->>BOT: сохранить ChatMessage, инкремент счётчика, фильтр выхода
+    end
+    U->>BOT: кнопка Выйти из режима или любая команда
+    BOT->>U: режим эксперта выключен

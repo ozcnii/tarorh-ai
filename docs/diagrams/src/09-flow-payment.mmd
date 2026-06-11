@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant U as Пользователь
+    participant APP as app
+    participant PAY as payments
+    participant TG as Telegram
+    participant DB as PostgreSQL
+    participant CR as worker-cron
+
+    U->>APP: выбор тарифа
+    APP->>PAY: createInvoice со скидкой рефералки если есть
+    PAY->>TG: инвойс XTR, разовый платёж за период
+    TG->>APP: pre_checkout_query
+    APP-->>TG: ok
+    TG->>APP: successful_payment
+    APP->>DB: Payment, идемпотентно по externalId
+    APP->>DB: SubscriptionPeriod +30 или +365 дней
+    APP->>DB: ReferralReward помечена применённой
+    APP->>DB: эфемерные расчёты из Redis переносятся в Matrix
+    Note over CR: ежедневный скан истекающих периодов
+    CR->>U: минус 3 дня — подписка истекает
+    CR->>U: день истечения — продлите
+    CR->>U: плюс 3 дня — последнее напоминание
+    Note over DB: активного периода нет — read-only режим
+    CR->>TG: плюс 3 дня — кик из премиум-канала

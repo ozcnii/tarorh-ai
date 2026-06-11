@@ -1,0 +1,102 @@
+erDiagram
+    User ||--o{ SubscriptionPeriod : has
+    User ||--o{ Matrix : saves
+    User ||--o{ Note : writes
+    User ||--o{ ChatMessage : chats
+    User ||--o{ Payment : pays
+    User ||--o{ DailyArcana : receives
+    User ||--o{ ReferralReward : earns
+    User ||--o{ GiftCode : buys
+    Matrix ||--o{ Note : annotated
+    Payment ||--o| SubscriptionPeriod : funds
+    Payment ||--o| GiftCode : funds
+
+    User {
+        BigInt id PK "telegram user_id"
+        String username "null после удаления ПДн"
+        String firstName
+        String timezone "из Mini App, дефолт Europe-Moscow"
+        BigInt referrerId FK
+        String referralCode "unique"
+        DateTime tosAcceptedAt
+        DateTime deletedAt "soft-delete на время очистки"
+    }
+    SubscriptionPeriod {
+        String id PK
+        BigInt userId FK
+        String tier "LIGHT, PRO, PREMIUM"
+        DateTime startsAt
+        DateTime expiresAt
+        String source "stars, referral, gift, admin_grant"
+        String paymentId FK
+    }
+    Matrix {
+        String id PK
+        BigInt userId FK
+        String type "PERSONAL, CHILD, COMPATIBILITY, BUSINESS"
+        String name
+        DateTime birthDate
+        String name2 "для COMPATIBILITY"
+        DateTime birthDate2 "для COMPATIBILITY"
+        Json positions "личная или person1-person2-composite"
+        String partnerMatrixId FK "опционально"
+    }
+    GiftCode {
+        String id PK
+        BigInt buyerId FK
+        String tier "LIGHT, PRO, PREMIUM"
+        Int periodDays "30 или 365"
+        String code "unique, для гифт-ссылки"
+        String paymentId FK
+        BigInt activatedBy "null до активации"
+        DateTime activatedAt
+        DateTime createdAt
+    }
+    Payment {
+        String id PK
+        BigInt userId FK "null после удаления ПДн"
+        Decimal amount
+        String currency "XTR, RUB"
+        String provider "telegram_stars, будущие шлюзы"
+        String externalId "unique, идемпотентность webhook"
+        String status "PENDING, SUCCEEDED, FAILED, REFUNDED"
+        String product
+        Decimal discountApplied "скидка рефералки"
+    }
+    ReferralReward {
+        String id PK
+        BigInt referrerId FK
+        BigInt invitedId "unique, антифрод"
+        Decimal discountRub "299"
+        String appliedPaymentId "когда использована"
+    }
+    Note {
+        String id PK
+        String matrixId FK
+        String content "до 5000 символов"
+        Boolean isAutoSummary "краткий разбор Premium"
+    }
+    ChatMessage {
+        String id PK
+        BigInt userId FK
+        String matrixId FK "опционально"
+        String role "USER, ASSISTANT"
+        String content
+    }
+    DailyArcana {
+        String id PK
+        BigInt userId FK
+        DateTime date "unique вместе с userId"
+        Int arcanaNumber
+        String description
+    }
+    ArcanaDescription {
+        String id PK
+        Int arcanaNumber "1-22"
+        String position "unique вместе с arcanaNumber"
+        String text "редактируется админкой"
+    }
+    AppSetting {
+        String key PK "free_daily_arcana_schedule и др"
+        Json value "редактируется админкой"
+    }

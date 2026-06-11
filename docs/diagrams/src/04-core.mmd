@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph PRODUCT[продуктовые]
+        CALC[calc]
+        CHAT[chat]
+        NOTES[notes]
+        DAILY[daily-arcana]
+        INTERP[interpretation]
+        CONTENT[content]
+    end
+
+    subgraph MONEY[монетизация]
+        SUBS[subscription]
+        REF[referral]
+        NOTIF[notifications]
+        CHANNEL[channel]
+    end
+
+    subgraph PLATFORM[платформенные]
+        PROFILE[profile]
+        LIMITS[limits]
+        SETTINGS[settings]
+        ADMIN[admin]
+    end
+
+    CALC --> CONTENT
+    INTERP --> CONTENT
+    NOTES --> INTERP
+    DAILY --> INTERP
+    SUBS --> REF
+    NOTIF --> SUBS
+    CHANNEL --> SUBS

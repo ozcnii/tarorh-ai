@@ -1,0 +1,14 @@
+flowchart LR
+    PERSONAL[personal.ts]
+    AGE[age.ts]
+    COMPAT[compatibility.ts]
+    REDUCE[reduce.ts]
+    TYPES[types.ts]
+
+    PERSONAL --> REDUCE
+    AGE --> REDUCE
+    COMPAT --> PERSONAL
+    COMPAT --> REDUCE
+    PERSONAL --> TYPES
+    AGE --> TYPES
+    COMPAT --> TYPES

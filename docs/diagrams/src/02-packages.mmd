@@ -1,0 +1,35 @@
+flowchart LR
+    subgraph A[apps]
+        APP[app]
+        WORKER[worker]
+        MINIAPP[miniapp]
+    end
+
+    subgraph P1[бизнес-логика]
+        CORE[core]
+        RENDER[render]
+    end
+
+    subgraph P2[инфраструктурные пакеты]
+        MATRIX[matrix]
+        DB[db]
+        LLM[llm]
+        PAY[payments]
+        STOR[storage]
+        SHARED[shared]
+    end
+
+    APP --> CORE
+    APP --> SHARED
+    WORKER --> CORE
+    WORKER --> RENDER
+    MINIAPP --> SHARED
+    CORE --> MATRIX
+    CORE --> DB
+    CORE --> LLM
+    CORE --> PAY
+    CORE --> STOR
+    CORE --> SHARED
+    RENDER --> MATRIX
+    RENDER --> STOR
+    PAY --> DB

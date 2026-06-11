@@ -1,0 +1,39 @@
+flowchart LR
+    TGIN[Telegram-апдейты]
+    MAIN[Mini App запросы]
+
+    subgraph BOT["bot · grammY"]
+        ONBOARD[onboarding]
+        PARSER[input-parser]
+        MENUS[menus]
+        PAYH[payments-handlers]
+        SETH[settings-handlers]
+        EXPERT[expert-mode]
+    end
+
+    subgraph API["api · REST"]
+        AUTH[auth initData]
+        ROUTES[роуты Mini App]
+        AUTH --> ROUTES
+    end
+
+    CORE[core]
+    QPUB[queue-publisher]
+
+    TGIN --> ONBOARD
+    TGIN --> PARSER
+    TGIN --> MENUS
+    TGIN --> PAYH
+    TGIN --> SETH
+    TGIN --> EXPERT
+    MAIN --> AUTH
+    ONBOARD --> CORE
+    PARSER --> CORE
+    MENUS --> CORE
+    PAYH --> CORE
+    SETH --> CORE
+    EXPERT --> CORE
+    ROUTES --> CORE
+    ROUTES --> QPUB
+    PAYH --> QPUB
+    MENUS --> QPUB
