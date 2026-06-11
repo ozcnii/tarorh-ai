@@ -13,7 +13,7 @@ cp .env.example .env        # заполнить BOT_TOKEN (бот от @BotFath
 pnpm install
 pnpm dev                    # поднимает pg+redis (порты 15432/16379) и app+worker в watch-режиме
 pnpm test                   # тесты
-pnpm ci                     # полный конвейер: lint → build → test
+pnpm check                  # полный конвейер: lint → build → test
 ```
 
 Порты compose переопределяются через `PG_PORT` / `REDIS_PORT`, если заняты.

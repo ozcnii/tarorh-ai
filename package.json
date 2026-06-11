@@ -14,7 +14,7 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "ci": "pnpm lint && pnpm build && pnpm test"
+    "check": "pnpm lint && pnpm build && pnpm test"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
