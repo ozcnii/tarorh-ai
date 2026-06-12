@@ -141,14 +141,20 @@ export function createBot(deps: BotDeps): Bot {
       // correlationId: update_id; дату НЕ логируем (ПДн)
       deps.log('bot:calc_ok', { user_id: String(userId), update_id: ctx.update.update_id });
       await ctx.reply(formatPersonalResult(matrix));
-      // картинку дорисует worker и пришлёт следом (PRD: ≤ 3 c)
-      await deps.enqueueRenderPng({
-        chatId: ctx.chat.id,
-        userId: String(userId),
-        name: from.first_name,
-        birthDate,
-        format: 'square',
-      });
+      // картинку дорисует worker и пришлёт следом (PRD: ≤ 3 c).
+      // сбой очереди не должен ронять UX: карточка уже у пользователя
+      try {
+        await deps.enqueueRenderPng({
+          chatId: ctx.chat.id,
+          userId: String(userId),
+          name: from.first_name,
+          birthDate,
+          format: 'square',
+        });
+      } catch (queueError) {
+        deps.log('bot:enqueue_failed', { user_id: String(userId), error: String(queueError) });
+        await ctx.reply('Картинка немного задерживается — пришлю, как будет готова 🎨').catch(() => undefined);
+      }
     } catch (e) {
       if (e instanceof InvalidBirthDateError) {
         await ctx.reply(`Такой даты не бывает 🙈 ${e.message}. Попробуй ещё раз!`);

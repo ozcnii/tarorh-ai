@@ -27,6 +27,18 @@ export interface RenderConsumerDeps {
   log: (msg: string, fields?: Record<string, unknown>) => void;
 }
 
+/**
+ * Финальный ли это провал (надо ли уведомлять пользователя):
+ * исчерпаны попытки ИЛИ ошибка неустранимая (UnrecoverableError — без ретраев).
+ */
+export function isFinalFailure(
+  attemptsMade: number,
+  maxAttempts: number,
+  errorName?: string,
+): boolean {
+  return errorName === 'UnrecoverableError' || attemptsMade >= maxAttempts;
+}
+
 export class RenderPngConsumer {
   constructor(private readonly deps: RenderConsumerDeps) {}
 

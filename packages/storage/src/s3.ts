@@ -59,10 +59,12 @@ export class S3Storage implements FileStorage {
 
   async delete(prefix: string): Promise<void> {
     assertValidKey(prefix);
+    // каталоговая семантика как у LocalFS: cards/2 НЕ должен зацепить cards/25
+    const dirPrefix = prefix.endsWith('/') ? prefix : `${prefix}/`;
     // ListObjectsV2 отдаёт до 1000 ключей за раз — цикл до исчерпания
     for (;;) {
       const listed = await this.client.send(
-        new ListObjectsV2Command({ Bucket: this.bucket, Prefix: prefix }),
+        new ListObjectsV2Command({ Bucket: this.bucket, Prefix: dirPrefix }),
       );
       const keys = (listed.Contents ?? []).map((o) => ({ Key: o.Key! }));
       if (keys.length === 0) return;

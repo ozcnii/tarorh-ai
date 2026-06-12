@@ -1,6 +1,6 @@
 /** Юнит консьюмера рендера: DI, без BullMQ и сети. */
 import { describe, expect, it } from 'vitest';
-import { RenderPngConsumer, type PhotoMessage } from '../src/render-consumer.js';
+import { RenderPngConsumer, isFinalFailure, type PhotoMessage } from '../src/render-consumer.js';
 import type { FileStorage } from '@taroth/storage';
 import type { RenderPngJobData } from '@taroth/shared';
 
@@ -82,5 +82,16 @@ describe('RenderPngConsumer', () => {
       log: () => undefined,
     });
     await expect(broken.onFinalFailure(JOB, 'boom')).resolves.toBeUndefined();
+  });
+});
+
+describe('isFinalFailure (когда уведомлять пользователя)', () => {
+  it.each([
+    [1, 3, undefined, false], // первая из трёх — ещё ретраи
+    [3, 3, undefined, true], // исчерпаны
+    [1, 3, 'UnrecoverableError', true], // неустранимая — сразу финал
+    [2, 3, 'Error', false],
+  ])('attemptsMade=%s, max=%s, err=%s → %s', (made, max, name, expected) => {
+    expect(isFinalFailure(made as number, max as number, name as string | undefined)).toBe(expected);
   });
 });

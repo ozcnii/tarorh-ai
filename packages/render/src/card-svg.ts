@@ -26,8 +26,9 @@ export function buildMatrixCardSvg(matrix: PersonalMatrix, opts: CardOptions): s
   const D = Math.round(R * Math.SQRT1_2); // 247.5 → 247
 
   const { base, diagonal, lines, karmicTail, birthDate } = matrix;
-  // ВАЖНО: обрезаем ДО escape — иначе можно разрезать XML-сущность пополам
-  const safeName = escapeXml((opts.name ?? '').trim().slice(0, 50));
+  // ВАЖНО: trim/slice/upperCase — ДО escape, иначе режем/ломаем XML-сущности
+  // (toUpperCase превращал &amp; в &AMP; — невалидный XML, рендер падал; review 04)
+  const safeName = escapeXml((opts.name ?? '').trim().slice(0, 50).toUpperCase());
   const dateStr = `${fmt2(birthDate.day)}.${fmt2(birthDate.month)}.${birthDate.year}`;
   const brand = escapeXml(`@${opts.botName}`);
 
@@ -99,7 +100,7 @@ export function buildMatrixCardSvg(matrix: PersonalMatrix, opts: CardOptions): s
 <circle cx="90" cy="${cy - 70}" r="1.3"/><circle cx="1010" cy="${cy + 50}" r="1.5"/><circle cx="150" cy="${cy + 290}" r="1.4"/>
 </g>
 <text x="540" y="${titleY}" text-anchor="middle" font-family="Georgia, serif" font-size="26" letter-spacing="12" fill="#9f7fe0">МАТРИЦА СУДЬБЫ</text>
-${safeName ? `<text x="540" y="${nameY}" text-anchor="middle" font-family="Georgia, serif" font-size="56" font-weight="bold" letter-spacing="6" fill="url(#gold)" filter="url(#glow)">${safeName.toUpperCase()}</text>` : ''}
+${safeName ? `<text x="540" y="${nameY}" text-anchor="middle" font-family="Georgia, serif" font-size="56" font-weight="bold" letter-spacing="6" fill="url(#gold)" filter="url(#glow)">${safeName}</text>` : ''}
 <circle cx="${cx}" cy="${cy}" r="${R + 22}" fill="none" stroke="#d9ad55" stroke-opacity="0.28" stroke-width="1.4" stroke-dasharray="3 7"/>
 <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#d9ad55" stroke-opacity="0.45" stroke-width="1.6"/>
 <g stroke="#e3c272" stroke-opacity="0.30" stroke-width="1.4">

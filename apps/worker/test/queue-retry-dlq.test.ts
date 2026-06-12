@@ -2,7 +2,7 @@
  * Интеграционный: политика очередей на реальном BullMQ + Redis (testcontainers) —
  * DoD фичи 04: «падение рендера → ретраи ×3 → DLQ + сообщение пользователю».
  */
-import { Queue, QueueEvents, Worker } from 'bullmq';
+import { Queue, QueueEvents, UnrecoverableError, Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import { RedisContainer, type StartedRedisContainer } from '@testcontainers/redis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -64,6 +64,35 @@ describe('политика очередей (QUEUE_DEFAULT_JOB_OPTIONS)', () => 
     const failed = await queue.getFailed();
     expect(failed.map((j) => j.id)).toContain(job.id); // остался в DLQ (removeOnFail: false)
     expect(notices).toEqual(['42:render exploded']); // уведомление ровно одно
+
+    await worker.close();
+    await events.close();
+    await queue.close();
+  }, 60_000);
+
+  it('UnrecoverableError: ровно 1 попытка, сразу в DLQ (без бэкоффов)', async () => {
+    const queueName = 'test-unrecoverable';
+    const queue = new Queue(queueName, { connection, defaultJobOptions: QUEUE_DEFAULT_JOB_OPTIONS });
+    const events = new QueueEvents(queueName, { connection });
+    await events.waitUntilReady();
+    let attempts = 0;
+    const worker = new Worker(
+      queueName,
+      async () => {
+        attempts++;
+        throw new UnrecoverableError('битый payload');
+      },
+      { connection },
+    );
+    const failedNames: string[] = [];
+    worker.on('failed', (_job, err) => failedNames.push(err.name));
+    const job = await queue.add('bad', {});
+    await new Promise<void>((resolve) => events.on('failed', ({ jobId }) => jobId === job.id && resolve()));
+    await new Promise((r) => setTimeout(r, 200));
+
+    expect(attempts).toBe(1); // НЕ три
+    expect(failedNames).toEqual(['UnrecoverableError']);
+    expect((await queue.getFailed()).map((j) => j.id)).toContain(job.id);
 
     await worker.close();
     await events.close();

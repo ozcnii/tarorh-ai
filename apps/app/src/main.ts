@@ -52,9 +52,12 @@ async function main(): Promise<void> {
     log.info('bot: polling-режим (dev)');
     const stopPolling = async (): Promise<void> => {
       log.info('graceful shutdown');
-      await bot.stop();
-      await redis.quit();
-      await prisma.$disconnect();
+      // bot.stop() может бросить (например 409, если polling перехвачен другим
+      // инстансом) — остальные ресурсы всё равно закрываем (review 04)
+      await bot.stop().catch((e: unknown) => log.warn({ error: String(e) }, 'bot.stop failed'));
+      await redis.quit().catch(() => undefined);
+      await queueRedis.quit().catch(() => undefined);
+      await prisma.$disconnect().catch(() => undefined);
       process.exit(0);
     };
     process.once('SIGTERM', stopPolling);
@@ -75,9 +78,10 @@ async function main(): Promise<void> {
 
   const shutdown = async (): Promise<void> => {
     log.info('graceful shutdown');
-    await server.close();
-    await redis.quit();
-    await prisma.$disconnect();
+    await server.close().catch(() => undefined);
+    await redis.quit().catch(() => undefined);
+    await queueRedis.quit().catch(() => undefined);
+    await prisma.$disconnect().catch(() => undefined);
     process.exit(0);
   };
   process.once('SIGTERM', shutdown);

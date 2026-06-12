@@ -1,7 +1,7 @@
 /**
  * Точка входа worker: консьюмеры BullMQ + graceful shutdown (system-design §4.4, §11.2).
  */
-import { Worker } from 'bullmq';
+import { UnrecoverableError, Worker } from 'bullmq';
 import { Bot, InputFile } from 'grammy';
 import { Redis } from 'ioredis';
 import pino from 'pino';
@@ -9,7 +9,8 @@ import { loadEnv } from '@taroth/shared';
 import { QUEUE_RENDER_PNG, type RenderPngJobData } from '@taroth/shared';
 import { RedisKv, TelegramThrottler } from '@taroth/core';
 import { LocalFsStorage, S3Storage, type FileStorage } from '@taroth/storage';
-import { RenderPngConsumer } from './render-consumer.js';
+import { InvalidBirthDateError } from '@taroth/matrix';
+import { RenderPngConsumer, isFinalFailure } from './render-consumer.js';
 
 const env = loadEnv();
 const log = pino({ name: 'worker' });
@@ -58,15 +59,30 @@ const consumer = new RenderPngConsumer({
 
 const renderWorker = new Worker<RenderPngJobData>(
   QUEUE_RENDER_PNG,
-  async (job) => consumer.handle(job.data),
+  async (job) => {
+    try {
+      await consumer.handle(job.data);
+    } catch (e) {
+      // детерминированные ошибки (битый payload) ретраить бессмысленно —
+      // сразу в DLQ + уведомление, без 3× бэкоффов (review 04, проход 2)
+      if (e instanceof InvalidBirthDateError) throw new UnrecoverableError(String(e));
+      throw e;
+    }
+  },
   { connection: queueRedis, concurrency: 4 },
 );
 
+// без подписки на 'error' EventEmitter роняет процесс при сбоях соединения
+renderWorker.on('error', (err) => {
+  log.error({ error: String(err) }, 'render:worker_error');
+});
+
 renderWorker.on('failed', (job, err) => {
   if (!job) return;
-  const attempts = job.opts.attempts ?? 1;
   log.warn({ job_id: job.id, attempt: job.attemptsMade, error: String(err) }, 'render:attempt_failed');
-  if (job.attemptsMade >= attempts) void consumer.onFinalFailure(job.data, String(err));
+  if (isFinalFailure(job.attemptsMade, job.opts.attempts ?? 1, err.name)) {
+    void consumer.onFinalFailure(job.data, String(err));
+  }
 });
 
 log.info({ queue: QUEUE_RENDER_PNG, storage: env.STORAGE_DRIVER }, 'worker: запущен');

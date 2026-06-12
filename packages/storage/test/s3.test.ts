@@ -52,6 +52,14 @@ describe('S3Storage (MinIO)', () => {
     expect(kept.status).toBe(200); // чужое не задето
   });
 
+  it('delete без слэша НЕ задевает соседний префикс (cards/2 vs cards/25 — баг review)', async () => {
+    await storage.put('cards/20/a.png', Buffer.from('x'));
+    await storage.put('cards/205/b.png', Buffer.from('y'));
+    await storage.delete('cards/20'); // без завершающего слэша
+    expect((await fetch(await storage.getUrl('cards/20/a.png'))).status).toBe(404);
+    expect((await fetch(await storage.getUrl('cards/205/b.png'))).status).toBe(200);
+  });
+
   it('негатив: невалидный ключ отбивается до похода в сеть', async () => {
     await expect(storage.put('../evil', Buffer.from('x'))).rejects.toThrowError(/Недопустимый ключ/);
   });
