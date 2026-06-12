@@ -8,24 +8,27 @@ import type { Clock, KeyValueStore } from './ports.js';
 
 export const EPHEMERAL_TTL_SECONDS = 24 * 60 * 60;
 
+/** Чистая функция: ключ эфемерного расчёта. */
 export function ephemeralCalcKey(userId: bigint, d: BirthDate): string {
   const dd = String(d.day).padStart(2, '0');
   const mm = String(d.month).padStart(2, '0');
   return `calc:${userId}:${dd}.${mm}.${d.year}`;
 }
 
-export interface CalcDeps {
-  kv: KeyValueStore;
-  now: Clock;
-}
+export class CalcService {
+  constructor(
+    private readonly kv: KeyValueStore,
+    private readonly clock: Clock,
+  ) {}
 
-/** Расчёт + эфемерное сохранение. Ошибки валидации даты пробрасываются из ядра. */
-export async function performEphemeralCalc(
-  deps: CalcDeps,
-  userId: bigint,
-  birthDate: BirthDate,
-): Promise<PersonalMatrix> {
-  const matrix = calculatePersonal(birthDate, deps.now());
-  await deps.kv.set(ephemeralCalcKey(userId, birthDate), JSON.stringify(matrix), EPHEMERAL_TTL_SECONDS);
-  return matrix;
+  /** Расчёт + эфемерное сохранение. Ошибки валидации даты пробрасываются из ядра. */
+  async performEphemeralCalc(userId: bigint, birthDate: BirthDate): Promise<PersonalMatrix> {
+    const matrix = calculatePersonal(birthDate, this.clock());
+    await this.kv.set(
+      ephemeralCalcKey(userId, birthDate),
+      JSON.stringify(matrix),
+      EPHEMERAL_TTL_SECONDS,
+    );
+    return matrix;
+  }
 }

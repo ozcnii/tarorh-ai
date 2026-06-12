@@ -6,7 +6,14 @@ import { Redis } from 'ioredis';
 import pino from 'pino';
 import { loadEnv } from '@taroth/shared';
 import { createPrismaClient } from '@taroth/db';
-import { createPrismaUserStore, createRedisKv, createTelegramThrottler } from '@taroth/core';
+import {
+  CalcService,
+  LimitsService,
+  PrismaUserStore,
+  ProfileService,
+  RedisKv,
+  TelegramThrottler,
+} from '@taroth/core';
 import { createBot } from './bot/create-bot.js';
 import { WEBHOOK_PATH, createWebhookServer } from './server.js';
 
@@ -15,22 +22,31 @@ const log = pino({ name: 'app' });
 
 const prisma = createPrismaClient(env.DATABASE_URL);
 const redis = new Redis(env.REDIS_URL);
-const kv = createRedisKv(redis);
-const now = () => new Date();
+const kv = new RedisKv(redis);
+const clock = () => new Date();
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 const bot = createBot({
   token: env.BOT_TOKEN,
-  users: createPrismaUserStore(prisma),
-  kv,
-  throttler: createTelegramThrottler({ kv, now, sleep }),
-  now,
+  profile: new ProfileService(new PrismaUserStore(prisma), clock),
+  calc: new CalcService(kv, clock),
+  limits: new LimitsService(kv, clock),
+  throttler: new TelegramThrottler(kv, clock, sleep),
   log: (msg, fields) => log.info(fields ?? {}, msg),
 });
 
 async function main(): Promise<void> {
   if (env.BOT_MODE === 'polling') {
     log.info('bot: polling-режим (dev)');
+    const stopPolling = async (): Promise<void> => {
+      log.info('graceful shutdown');
+      await bot.stop();
+      await redis.quit();
+      await prisma.$disconnect();
+      process.exit(0);
+    };
+    process.once('SIGTERM', stopPolling);
+    process.once('SIGINT', stopPolling);
     // удаляем вебхук, если оставался от prod-конфига
     await bot.api.deleteWebhook({ drop_pending_updates: false });
     await bot.start({ onStart: (me) => log.info({ username: me.username }, 'bot: запущен') });

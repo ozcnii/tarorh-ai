@@ -31,7 +31,8 @@ Telegram-бот + Mini App: расчёт «Матрицы Судьбы» по м
 
 ## Архитектурные правила
 
-- Монорепо pnpm: `apps/app` (Fastify+grammY), `apps/worker` (BullMQ+cron), `apps/miniapp` (Vite+React); `packages/`: `matrix` (ядро, **zero-deps, чистые функции**), `core` (вся бизнес-логика, DDD-light: чистые функции + DI, тестируется без сети/Telegram), `db`, `llm`, `payments`, `storage`, `render`, `shared` (zod-контракты).
+- Монорепо pnpm: `apps/app` (Fastify+grammY), `apps/worker` (BullMQ+cron), `apps/miniapp` (Vite+React); `packages/`: `matrix` (ядро, **zero-deps, чистые функции**), `core` (вся бизнес-логика, тестируется без сети/Telegram), `db`, `llm`, `payments`, `storage`, `render`, `shared` (zod-контракты).
+- **Стиль кода (решение владельца 12.06.2026)**: сервисы и адаптеры — **классы** с конструкторной инъекцией зависимостей (`new ProfileService(users, clock)`); чистая математика и предикаты без состояния/зависимостей (ядро matrix, хелперы периодов) — функции. Результаты расчётов — POJO (сериализуются в Redis/JSON без потерь).
 - apps — тонкие транспортные слои, бизнес-логики в них нет. `miniapp` знает только `shared`.
 - Валидация на границах: zod из `shared` (API) + единая доменная валидация (бот-парсер бьёт туда же). Env валидируется zod-схемой на старте.
 - Всё тяжёлое (PDF, LLM-разборы, рассылки) — через BullMQ; все исходящие в Telegram — через единый Redis-троттлер (≤ 25 msg/с).

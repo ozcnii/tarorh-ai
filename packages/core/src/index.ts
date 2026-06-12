@@ -1,14 +1,14 @@
-// @taroth/core — доменные сервисы (DDD-light: чистые функции + DI).
+// @taroth/core — доменные сервисы.
+// Конвенция (решение владельца, 12.06.2026): сервисы и адаптеры — классы
+// с конструкторной инъекцией; чистая математика и предикаты — функции.
 export type { Clock, KeyValueStore, NewUserInput, Sleeper, UserRecord, UserStore } from './ports.js';
-export { acceptTos, ensureUser, hasAcceptedTos, parseRefPayload, referralCodeFor } from './profile.js';
+export { ProfileService, hasAcceptedTos, parseRefPayload, referralCodeFor } from './profile.js';
 export type { EnsureUserResult } from './profile.js';
-export { EPHEMERAL_TTL_SECONDS, ephemeralCalcKey, performEphemeralCalc } from './calc.js';
-export type { CalcDeps } from './calc.js';
-export { allowRate, allowUserRequest } from './limits.js';
-export type { RateLimitDeps } from './limits.js';
-export { TELEGRAM_GLOBAL_RATE, createTelegramThrottler } from './throttle.js';
-export type { Throttler, ThrottlerDeps } from './throttle.js';
-export { createPrismaUserStore } from './adapters/prisma-user-store.js';
-export { createRedisKv } from './adapters/redis-kv.js';
+export { CalcService, EPHEMERAL_TTL_SECONDS, ephemeralCalcKey } from './calc.js';
+export { LimitsService } from './limits.js';
+export { TELEGRAM_GLOBAL_RATE, TelegramThrottler } from './throttle.js';
+export type { Throttler } from './throttle.js';
+export { PrismaUserStore } from './adapters/prisma-user-store.js';
+export { RedisKv } from './adapters/redis-kv.js';
 
 export const PACKAGE_NAME = '@taroth/core' as const;

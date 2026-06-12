@@ -1,19 +1,15 @@
 /**
- * Сборка grammY-бота (транспорт; вся логика — в @taroth/core).
- * Зависимости инжектируются — E2E-тесты работают без сети и БД.
+ * Сборка grammY-бота (транспорт; вся логика — в сервисах @taroth/core).
+ * Сервисы инжектируются — E2E-тесты работают без сети и БД.
  */
 import { Bot, InlineKeyboard, type Context } from 'grammy';
 import type { UserFromGetMe } from 'grammy/types';
 import {
-  acceptTos,
-  allowUserRequest,
-  ensureUser,
   hasAcceptedTos,
-  performEphemeralCalc,
-  type Clock,
-  type KeyValueStore,
+  type CalcService,
+  type LimitsService,
+  type ProfileService,
   type Throttler,
-  type UserStore,
 } from '@taroth/core';
 import { InvalidBirthDateError } from '@taroth/matrix';
 import { formatPersonalResult } from './format-result.js';
@@ -21,10 +17,10 @@ import { parseBirthDateInput } from './parse-date.js';
 
 export interface BotDeps {
   token: string;
-  users: UserStore;
-  kv: KeyValueStore;
+  profile: ProfileService;
+  calc: CalcService;
+  limits: LimitsService;
   throttler: Throttler;
-  now: Clock;
   /** лог без ПДн: только идентификаторы и тип события */
   log: (msg: string, fields?: Record<string, unknown>) => void;
   /** для тестов: пропуск getMe */
@@ -59,14 +55,25 @@ export function createBot(deps: BotDeps): Bot {
   // error boundary: пользователю — мягко, в лог — без ПДн
   bot.catch((err) => {
     deps.log('bot:error', { update_id: err.ctx.update.update_id, error: String(err.error) });
-    void err.ctx.reply('Что-то пошло не так, уже разбираемся 🙏 Попробуй ещё раз чуть позже.').catch(() => undefined);
+    void err.ctx
+      .reply('Что-то пошло не так, уже разбираемся 🙏 Попробуй ещё раз чуть позже.')
+      .catch(() => undefined);
+  });
+
+  // анти-флуд РАНЬШЕ всех хендлеров: 30 апдейтов/мин на пользователя —
+  // включая /start и callback (review фичи 03: флуд командами обходил лимит)
+  bot.use(async (ctx, next) => {
+    const from = ctx.from;
+    if (!from) return next();
+    if (await deps.limits.allowUserRequest(BigInt(from.id))) return next();
+    deps.log('bot:rate_limited', { user_id: String(from.id), update_id: ctx.update.update_id });
+    // молчим: отвечать на флуд — кормить его
   });
 
   bot.command('start', async (ctx) => {
     const from = ctx.from;
     if (!from) return;
-    const { user } = await ensureUser(
-      deps.users,
+    const { user } = await deps.profile.ensureUser(
       {
         id: BigInt(from.id),
         username: from.username,
@@ -86,8 +93,8 @@ export function createBot(deps: BotDeps): Bot {
 
   bot.callbackQuery(TOS_CALLBACK, async (ctx) => {
     const userId = BigInt(ctx.from.id);
-    const { user } = await ensureUser(deps.users, { id: userId, firstName: ctx.from.first_name });
-    if (!hasAcceptedTos(user)) await acceptTos(deps.users, userId, deps.now());
+    const { user } = await deps.profile.ensureUser({ id: userId, firstName: ctx.from.first_name });
+    if (!hasAcceptedTos(user)) await deps.profile.acceptTos(userId);
     await ctx.answerCallbackQuery({ text: 'Принято ✨' });
     await ctx.reply(ASK_DATE);
   });
@@ -96,14 +103,8 @@ export function createBot(deps: BotDeps): Bot {
     const from = ctx.from;
     const userId = BigInt(from.id);
 
-    // анти-флуд 30/мин — раньше любой работы
-    if (!(await allowUserRequest({ kv: deps.kv, now: deps.now }, userId))) {
-      deps.log('bot:rate_limited', { user_id: String(userId) });
-      return; // молчим: отвечать на флуд — кормить его
-    }
-
     // ToS-гейт: без принятия — только приглашение принять
-    const { user } = await ensureUser(deps.users, {
+    const { user } = await deps.profile.ensureUser({
       id: userId,
       username: from.username,
       firstName: from.first_name,
@@ -123,8 +124,9 @@ export function createBot(deps: BotDeps): Bot {
     }
 
     try {
-      const matrix = await performEphemeralCalc({ kv: deps.kv, now: deps.now }, userId, birthDate);
-      deps.log('bot:calc_ok', { user_id: String(userId) }); // дату НЕ логируем (ПДн)
+      const matrix = await deps.calc.performEphemeralCalc(userId, birthDate);
+      // correlationId: update_id; дату НЕ логируем (ПДн)
+      deps.log('bot:calc_ok', { user_id: String(userId), update_id: ctx.update.update_id });
       await ctx.reply(formatPersonalResult(matrix));
     } catch (e) {
       if (e instanceof InvalidBirthDateError) {

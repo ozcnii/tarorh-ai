@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Update, UserFromGetMe } from 'grammy/types';
 import { createBot } from '../src/bot/create-bot.js';
-import { createTelegramThrottler } from '@taroth/core';
+import { CalcService, LimitsService, ProfileService, TelegramThrottler } from '@taroth/core';
 // in-memory порты из core-тестов
 import { memoryKv, memoryUsers } from '../../../packages/core/test/helpers.js';
 
@@ -38,10 +38,10 @@ function makeHarness(startTime = new Date('2026-06-12T10:00:00Z')) {
 
   const bot = createBot({
     token: 'test:token',
-    users,
-    kv,
-    throttler: createTelegramThrottler({ kv, now, sleep: async (ms) => advance(ms) }, 1000),
-    now,
+    profile: new ProfileService(users, now),
+    calc: new CalcService(kv, now),
+    limits: new LimitsService(kv, now),
+    throttler: new TelegramThrottler(kv, now, async (ms) => advance(ms), 1000),
     log: () => undefined,
     botInfo: BOT_INFO,
   });
@@ -172,20 +172,29 @@ describe('бот: расчёт', () => {
   });
 });
 
-describe('бот: анти-флуд 30/мин', () => {
-  it('31-е сообщение в минуту игнорируется, после паузы — снова работает', async () => {
+describe('бот: анти-флуд 30/мин (глобальный middleware — review фичи 03)', () => {
+  it('31-й апдейт в минуту игнорируется, после паузы — снова работает', async () => {
     const h = makeHarness();
+    // считается ЛЮБОЙ апдейт: /start (1) + callback (2) + 28 дат = 30
     await h.bot.handleUpdate(h.text('/start', true));
     await h.bot.handleUpdate(h.callback('tos:accept'));
+    for (let i = 0; i < 28; i++) await h.bot.handleUpdate(h.text('21.03.1995'));
 
-    // /start и callback не считаются (не текстовый хендлер); ровно 30 текстовых — лимит
-    for (let i = 0; i < 30; i++) await h.bot.handleUpdate(h.text('21.03.1995'));
     const sentBefore = h.sent.length;
-    await h.bot.handleUpdate(h.text('21.03.1995')); // 31-е текстовое за окно
+    await h.bot.handleUpdate(h.text('21.03.1995')); // 31-й апдейт за окно
     expect(h.sent.length).toBe(sentBefore); // молчим
 
     h.advance(61_000);
     await h.bot.handleUpdate(h.text('21.03.1995'));
     expect(h.lastText()).toContain('Точка Миссии');
+  });
+
+  it('флуд командой /start тоже ограничен (раньше обходил лимит)', async () => {
+    const h = makeHarness();
+    for (let i = 0; i < 30; i++) await h.bot.handleUpdate(h.text('/start', true));
+    const sentBefore = h.sent.length;
+    expect(sentBefore).toBe(30); // первые 30 получили ответ
+    for (let i = 0; i < 70; i++) await h.bot.handleUpdate(h.text('/start', true));
+    expect(h.sent.length).toBe(sentBefore); // дальше — тишина
   });
 });
