@@ -1,6 +1,6 @@
 # 03. Базовый бот: онбординг, ввод, расчёт
 
-> Статус: план ⬜ черновик · код ⬜ · review ⬜
+> Статус: план 📝 утверждён · код ✅ (133 теста в проекте, смоук на живом боте пройден) · review ⬜
 > Зависит от: 01, 02 · Пакеты: app(bot), core(calc, profile)
 
 ## Цель
@@ -24,3 +24,10 @@
 - Анти-флуд: rate limit 30 req/мин уже на этом шаге.
 
 ## Confidence: план 90% / реализация 90%
+
+## Дельты реализации (12.06.2026)
+- В env добавлен `WEBHOOK_URL` (https, обязателен при webhook) — для `setWebhook` на старте; тесты shared/env расширены.
+- Webhook-режим — минимальный Fastify (только POST /telegram/webhook с проверкой `secret_token` через grammY `webhookCallback`); полноценный REST — фича 06.
+- Домен вынесен в core за порты (UserStore/KeyValueStore/Clock/Sleeper) — E2E бота гоняется полностью in-memory, без сети и БД (grammY transformer перехватывает Bot API).
+- На rate-limit бот молчит (не отвечает) — отвечать на флуд значит кормить его; залогировано.
+- Смоук на живом токене: polling, бот @tarothai_bot запустился, graceful-остановка.

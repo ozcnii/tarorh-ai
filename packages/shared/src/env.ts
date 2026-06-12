@@ -20,6 +20,7 @@ export const EnvSchema = z
     BOT_TOKEN: z.string().min(1, 'BOT_TOKEN обязателен'),
     BOT_NAME: z.string().min(1, 'BOT_NAME обязателен (брендирование, реф-ссылки)'),
     WEBHOOK_SECRET: z.string().optional(),
+    WEBHOOK_URL: z.string().url().startsWith('https://', 'WEBHOOK_URL — только https').optional(),
 
     DATABASE_URL: z
       .string()
@@ -37,6 +38,13 @@ export const EnvSchema = z
         code: z.ZodIssueCode.custom,
         path: ['WEBHOOK_SECRET'],
         message: 'WEBHOOK_SECRET обязателен при BOT_MODE=webhook (защита вебхука)',
+      });
+    }
+    if (env.BOT_MODE === 'webhook' && !env.WEBHOOK_URL) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['WEBHOOK_URL'],
+        message: 'WEBHOOK_URL обязателен при BOT_MODE=webhook (публичный https-адрес)',
       });
     }
     if (env.STORAGE_DRIVER === 'local' && !env.STORAGE_LOCAL_DIR) {

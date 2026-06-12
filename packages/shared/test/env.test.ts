@@ -23,8 +23,13 @@ describe('loadEnv: позитивные кейсы', () => {
     expect(env.ADMIN_IDS).toEqual([123n, 456n, 789n]);
   });
 
-  it('webhook-режим проходит при наличии WEBHOOK_SECRET', () => {
-    const env = loadEnv({ ...valid, BOT_MODE: 'webhook', WEBHOOK_SECRET: 's3cret' });
+  it('webhook-режим проходит при наличии WEBHOOK_SECRET и WEBHOOK_URL', () => {
+    const env = loadEnv({
+      ...valid,
+      BOT_MODE: 'webhook',
+      WEBHOOK_SECRET: 's3cret',
+      WEBHOOK_URL: 'https://bot.example.com',
+    });
     expect(env.BOT_MODE).toBe('webhook');
   });
 
@@ -46,7 +51,14 @@ describe('loadEnv: негативные кейсы — процесс не до�
   );
 
   it('BOT_MODE=webhook без WEBHOOK_SECRET — отказ', () => {
-    expect(() => loadEnv({ ...valid, BOT_MODE: 'webhook' })).toThrowError(/WEBHOOK_SECRET/);
+    expect(() => loadEnv({ ...valid, BOT_MODE: 'webhook', WEBHOOK_URL: 'https://x.io' })).toThrowError(/WEBHOOK_SECRET/);
+  });
+
+  it('BOT_MODE=webhook без WEBHOOK_URL — отказ; http:// — отказ', () => {
+    expect(() => loadEnv({ ...valid, BOT_MODE: 'webhook', WEBHOOK_SECRET: 's' })).toThrowError(/WEBHOOK_URL/);
+    expect(() =>
+      loadEnv({ ...valid, BOT_MODE: 'webhook', WEBHOOK_SECRET: 's', WEBHOOK_URL: 'http://x.io' }),
+    ).toThrowError(/https/);
   });
 
   it('DATABASE_URL не-postgres — отказ', () => {

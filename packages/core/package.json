@@ -11,5 +11,10 @@
   },
   "scripts": {
     "build": "tsc -b"
+  },
+  "dependencies": {
+    "@taroth/matrix": "workspace:*",
+    "@taroth/db": "workspace:*",
+    "ioredis": "^5.9.0"
   }
 }

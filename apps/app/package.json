@@ -9,7 +9,14 @@
     "start": "node dist/main.js"
   },
   "dependencies": {
-    "@taroth/shared": "workspace:*"
+    "@taroth/shared": "workspace:*",
+    "@taroth/core": "workspace:*",
+    "@taroth/db": "workspace:*",
+    "@taroth/matrix": "workspace:*",
+    "grammy": "^1.40.0",
+    "fastify": "^5.7.0",
+    "ioredis": "^5.9.0",
+    "pino": "^10.1.0"
   },
   "devDependencies": {
     "tsx": "^4.20.0"
