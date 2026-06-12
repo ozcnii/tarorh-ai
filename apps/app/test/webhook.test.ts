@@ -5,7 +5,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import type { UserFromGetMe } from 'grammy/types';
-import { CalcService, LimitsService, ProfileService, TelegramThrottler } from '@taroth/core';
+import { CalcService, ContentService, LimitsService, ProfileService, TelegramThrottler } from '@taroth/core';
 import { createBot } from '../src/bot/create-bot.js';
 import { WEBHOOK_PATH, createWebhookServer } from '../src/server.js';
 import { memoryKv, memoryUsers } from '../../../packages/core/test/helpers.js';
@@ -34,6 +34,7 @@ beforeAll(async () => {
     token: 'test:token',
     profile: new ProfileService(memoryUsers(), now),
     calc: new CalcService(kv, now),
+    content: new ContentService({ findText: async () => 'текст'.repeat(40) }),
     limits: new LimitsService(kv, now),
     throttler: new TelegramThrottler(kv, now, async () => undefined, 1000),
     enqueueRenderPng: async () => undefined,

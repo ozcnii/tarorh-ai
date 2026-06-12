@@ -5,8 +5,10 @@
 import { Bot, InlineKeyboard, type Context } from 'grammy';
 import type { UserFromGetMe } from 'grammy/types';
 import {
+  MissingContentError,
   hasAcceptedTos,
   type CalcService,
+  type ContentService,
   type LimitsService,
   type ProfileService,
   type Throttler,
@@ -15,11 +17,13 @@ import { InvalidBirthDateError } from '@taroth/matrix';
 import type { RenderPngJobData } from '@taroth/shared';
 import { formatPersonalResult } from './format-result.js';
 import { parseBirthDateInput } from './parse-date.js';
+import { splitMessage } from './split-message.js';
 
 export interface BotDeps {
   token: string;
   profile: ProfileService;
   calc: CalcService;
+  content: ContentService;
   limits: LimitsService;
   throttler: Throttler;
   /** постановка рендера карточки в очередь (worker дорисует и пришлёт фото) */
@@ -141,6 +145,17 @@ export function createBot(deps: BotDeps): Bot {
       // correlationId: update_id; дату НЕ логируем (ПДн)
       deps.log('bot:calc_ok', { user_id: String(userId), update_id: ctx.update.update_id });
       await ctx.reply(formatPersonalResult(matrix));
+      // бесплатный сводный разбор из базы описаний (PRD сценарий 1, без LLM);
+      // отсутствие контента не ломает основной поток — лог и продолжаем
+      try {
+        // лимит Telegram 4096: после редактуры владельцем тексты могут вырасти
+        for (const chunk of splitMessage(await deps.content.buildFreeSummary(matrix))) {
+          await ctx.reply(chunk);
+        }
+      } catch (contentError) {
+        if (!(contentError instanceof MissingContentError)) throw contentError;
+        deps.log('bot:content_missing', { error: contentError.message });
+      }
       // картинку дорисует worker и пришлёт следом (PRD: ≤ 3 c).
       // сбой очереди не должен ронять UX: карточка уже у пользователя
       try {

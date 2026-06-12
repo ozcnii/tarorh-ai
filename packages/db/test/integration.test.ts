@@ -4,10 +4,19 @@
  * Требует Docker (локально и в CI есть).
  */
 import { execSync } from 'node:child_process';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, createPrismaClient, seed, type PrismaClient } from '@taroth/db';
+import {
+  ContentValidationError,
+  DEFAULT_SETTINGS,
+  createPrismaClient,
+  importContentDir,
+  seed,
+  validateContentFile,
+  type PrismaClient,
+} from '@taroth/db';
 
 const pkgDir = fileURLToPath(new URL('..', import.meta.url));
 
@@ -132,6 +141,62 @@ describe('FK-каскады и SetNull', () => {
   it('tombstone хранит хэш удалённого user_id', async () => {
     await prisma.deletedUserTombstone.create({ data: { userIdHash: 'salted_hash_1' } });
     expect(await prisma.deletedUserTombstone.count()).toBe(1);
+  });
+});
+
+describe('importContentDir (файлы → ArcanaDescription)', () => {
+  const dir = fileURLToPath(new URL('../../../content/arcana', import.meta.url));
+
+  it('импортирует все тексты; повторный импорт перетирает (файлы — канон до фичи 20)', async () => {
+    const n = await importContentDir(prisma, dir);
+    expect(n).toBeGreaterThanOrEqual(88); // партия 1: 4 позиции × 22
+    const row = await prisma.arcanaDescription.findUnique({
+      where: { arcanaNumber_position: { arcanaNumber: 1, position: 'A' } },
+    });
+    expect(row?.text).toContain('Маг');
+
+    // правка в БД перетирается повторным импортом
+    await prisma.arcanaDescription.update({
+      where: { arcanaNumber_position: { arcanaNumber: 1, position: 'A' } },
+      data: { text: 'правка из БД' },
+    });
+    await importContentDir(prisma, dir);
+    const again = await prisma.arcanaDescription.findUnique({
+      where: { arcanaNumber_position: { arcanaNumber: 1, position: 'A' } },
+    });
+    expect(again?.text).toContain('Маг');
+    expect(await prisma.arcanaDescription.count()).toBe(n); // без дублей
+  });
+
+  it('негатив: неполный файл отбивается валидацией с перечислением дыр', () => {
+    expect(() =>
+      validateContentFile('bad.json', { position: 'A', title: 'x', texts: { '1': 'к'.repeat(300) } }),
+    ).toThrowError(ContentValidationError);
+    expect(() =>
+      validateContentFile('bad.json', { position: 'A', title: 'x', texts: { '1': 'коротко' } }),
+    ).toThrowError(/короче 300/);
+  });
+
+  it('негатив: неизвестная позиция (в т.ч. кириллическая А) отбивается', () => {
+    const full = Object.fromEntries(Array.from({ length: 22 }, (_, i) => [String(i + 1), 'т'.repeat(300)]));
+    expect(() =>
+      validateContentFile('А.json', { position: 'А', title: 'x', texts: full }), // кириллица!
+    ).toThrowError(/неизвестная позиция/);
+    expect(() =>
+      validateContentFile('X.json', { position: 'X', title: 'x', texts: full }),
+    ).toThrowError(/неизвестная позиция/);
+  });
+
+  it('негатив: дубль позиции в двух файлах отбивается ДО записи (footgun копипаста)', async () => {
+    const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
+    const { tmpdir } = await import('node:os');
+    const tmp = await mkdtemp(path.join(tmpdir(), 'taroth-dup-'));
+    const full = Object.fromEntries(Array.from({ length: 22 }, (_, i) => [String(i + 1), 'т'.repeat(300)]));
+    // E.json по ошибке скопирован из A.json — забыли сменить position
+    await writeFile(path.join(tmp, 'A.json'), JSON.stringify({ position: 'A', title: 'a', texts: full }));
+    await writeFile(path.join(tmp, 'E.json'), JSON.stringify({ position: 'A', title: 'e', texts: full }));
+    await expect(importContentDir(prisma, tmp)).rejects.toThrowError(/уже объявлена/);
+    await rm(tmp, { recursive: true, force: true });
   });
 });
 

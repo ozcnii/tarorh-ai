@@ -11,3 +11,5 @@ export type { PeriodLike } from './subscription.js';
 export { DEFAULT_SETTINGS, seed } from './seed.js';
 
 export const PACKAGE_NAME = '@taroth/db' as const;
+export { ContentValidationError, importContentDir, validateContentFile } from './import-content.js';
+export type { ContentFile } from './import-content.js';

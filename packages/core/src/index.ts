@@ -8,6 +8,9 @@ export { CalcService, EPHEMERAL_TTL_SECONDS, ephemeralCalcKey } from './calc.js'
 export { LimitsService } from './limits.js';
 export { TELEGRAM_GLOBAL_RATE, TelegramThrottler } from './throttle.js';
 export type { Throttler } from './throttle.js';
+export { CONTENT_POSITIONS, ContentService, MissingContentError } from './content.js';
+export type { ContentPosition, ContentStore } from './content.js';
+export { PrismaContentStore } from './adapters/prisma-content-store.js';
 export { PrismaUserStore } from './adapters/prisma-user-store.js';
 export { RedisKv } from './adapters/redis-kv.js';
 

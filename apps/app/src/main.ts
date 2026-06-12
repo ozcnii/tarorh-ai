@@ -10,7 +10,9 @@ import type { RenderPngJobData } from '@taroth/shared';
 import { createPrismaClient } from '@taroth/db';
 import {
   CalcService,
+  ContentService,
   LimitsService,
+  PrismaContentStore,
   PrismaUserStore,
   ProfileService,
   RedisKv,
@@ -39,6 +41,7 @@ const bot = createBot({
   token: env.BOT_TOKEN,
   profile: new ProfileService(new PrismaUserStore(prisma), clock),
   calc: new CalcService(kv, clock),
+  content: new ContentService(new PrismaContentStore(prisma)),
   limits: new LimitsService(kv, clock),
   throttler: new TelegramThrottler(kv, clock, sleep),
   enqueueRenderPng: async (data) => {
