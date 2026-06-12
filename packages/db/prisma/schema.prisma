@@ -1,0 +1,229 @@
+// Схема данных по system-design §5 (ER: docs/diagrams/src/07-data-model.mmd).
+// При расхождении сначала правится ER-схема в доках, затем эта схема.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────── Пользователи ─────────────────────────
+
+model User {
+  id           BigInt    @id // telegram user_id
+  username     String? // null после удаления ПДн
+  firstName    String? // null после удаления ПДн
+  languageCode String? // язык клиента Telegram (не таймзона!)
+  timezone     String? // из Mini App (Intl), дефолт Europe/Moscow — в коде
+  referrerId   BigInt? // user_id пригласившего
+  referralCode String    @unique // собственный код для реф-ссылок
+  tosAcceptedAt DateTime? // принятие соглашения (онбординг)
+  notificationsOptIn Boolean @default(false) // push только по явному согласию
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime? // soft-delete на время каскадной очистки ПДн
+
+  referrer        User?                @relation("Referrals", fields: [referrerId], references: [id], onDelete: SetNull)
+  invited         User[]               @relation("Referrals")
+  subscriptions   SubscriptionPeriod[]
+  matrices        Matrix[]
+  chatMessages    ChatMessage[]
+  payments        Payment[]
+  dailyArcana     DailyArcana[]
+  referralRewards ReferralReward[]     @relation("ReferrerRewards")
+  giftCodes       GiftCode[]           @relation("GiftBuyer")
+
+  @@index([referrerId])
+}
+
+// Антифрод рефералки после удаления ПДн (152-ФЗ): солёный хэш удалённого user_id.
+model DeletedUserTombstone {
+  userIdHash String   @id
+  deletedAt  DateTime @default(now())
+}
+
+// ───────────────────────── Подписки и платежи ─────────────────────────
+
+enum SubTier {
+  LIGHT
+  PRO
+  PREMIUM
+}
+
+enum SubscriptionSource {
+  STARS // оплата Telegram Stars
+  REFERRAL // реферальные бонусы (7 дней приглашённому, +1 день рефереру)
+  GIFT // активация подарочного кода
+  ADMIN_GRANT // ручная выдача из админки
+}
+
+// История периодов (decisions §5.2). Активная подписка = период с max(expiresAt) > now().
+model SubscriptionPeriod {
+  id        String             @id @default(cuid())
+  userId    BigInt
+  tier      SubTier
+  startsAt  DateTime
+  expiresAt DateTime
+  source    SubscriptionSource
+  paymentId String?
+  createdAt DateTime           @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([userId, expiresAt])
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  userId          BigInt? // зануляется при удалении ПДн (decisions §8.1, суммы остаются для бухучёта)
+  amount          Decimal       @db.Decimal(12, 2)
+  currency        String // "XTR" | "RUB" | ...
+  provider        String // "telegram_stars" | будущие шлюзы
+  externalId      String        @unique // идемпотентность вебхуков
+  status          PaymentStatus
+  product         String // "subscription_pro" | "pdf_big" | ...
+  discountApplied Decimal?      @db.Decimal(12, 2) // применённая реферальная скидка
+  createdAt       DateTime      @default(now())
+
+  user                User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  subscriptionPeriods SubscriptionPeriod[]
+  giftCodes           GiftCode[]
+
+  @@index([userId])
+}
+
+// Подарочные подписки (decisions Б3): код активируется получателем при первом входе.
+model GiftCode {
+  id          String    @id @default(cuid())
+  buyerId     BigInt
+  tier        SubTier
+  periodDays  Int // 30 или 365
+  code        String    @unique // для гифт-ссылки t.me/bot?start=gift_CODE
+  paymentId   String?
+  activatedBy BigInt? // user_id получателя, null до активации
+  activatedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  buyer   User     @relation("GiftBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+}
+
+enum RewardType {
+  PRO_DAY // +1 день Pro (у реферера не было платных периодов)
+  DISCOUNT // скидка на следующую оплату (размер из AppSetting на момент начисления)
+}
+
+// Награды реферера (decisions §6.2, ред. 12.06.2026).
+model ReferralReward {
+  id               String     @id @default(cuid())
+  referrerId       BigInt
+  invitedId        BigInt     @unique // антифрод: одна награда за приглашённого
+  rewardType       RewardType
+  discountRub      Decimal?   @db.Decimal(12, 2) // для DISCOUNT, фиксируется при начислении
+  periodId         String? // для PRO_DAY: созданный SubscriptionPeriod (мягкая ссылка)
+  appliedPaymentId String? // для DISCOUNT: платёж, к которому применена
+  createdAt        DateTime   @default(now())
+
+  referrer User @relation("ReferrerRewards", fields: [referrerId], references: [id], onDelete: Cascade)
+
+  @@index([referrerId])
+}
+
+// ───────────────────────── Матрицы и контент ─────────────────────────
+
+enum MatrixType {
+  PERSONAL
+  CHILD
+  COMPATIBILITY
+  BUSINESS
+}
+
+model Matrix {
+  id         String     @id @default(cuid())
+  userId     BigInt
+  type       MatrixType
+  name       String // имя персоны («Катя», «мой парень Ваня»)
+  birthDate  DateTime   @db.Date
+  name2      String? // вторая персона (COMPATIBILITY)
+  birthDate2 DateTime?  @db.Date
+  positions  Json // PersonalMatrix | {person1, person2, composite} — из @taroth/matrix
+  partnerMatrixId String? // мягкая ссылка на сохранённую матрицу партнёра
+  createdAt  DateTime   @default(now())
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notes Note[]
+
+  @@index([userId])
+}
+
+model Note {
+  id            String   @id @default(cuid())
+  matrixId      String
+  content       String // до 5000 символов — лимит в доменной валидации
+  isAutoSummary Boolean  @default(false) // краткий разбор (Premium, decisions Б6)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  matrix Matrix @relation(fields: [matrixId], references: [id], onDelete: Cascade)
+
+  @@index([matrixId])
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    BigInt
+  matrixId  String? // если разговор про конкретную матрицу
+  role      ChatRole
+  content   String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model DailyArcana {
+  id           String   @id @default(cuid())
+  userId       BigInt
+  date         DateTime @db.Date
+  arcanaNumber Int
+  description  String
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+// База описаний (контент — фича 05). Редактируется админкой без деплоя.
+model ArcanaDescription {
+  id           String   @id @default(cuid())
+  arcanaNumber Int // 1–22
+  position     String // "A", "E", "child_A", ...
+  text         String
+  updatedAt    DateTime @updatedAt
+
+  @@unique([arcanaNumber, position])
+}
+
+// Настройки, редактируемые админкой (decisions Б5, §6.2).
+model AppSetting {
+  key       String   @id // "free_daily_arcana_schedule" | "referral_discount_rub" | ...
+  value     Json
+  updatedAt DateTime @updatedAt
+}
