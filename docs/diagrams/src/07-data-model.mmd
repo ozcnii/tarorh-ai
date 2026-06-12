@@ -15,11 +15,17 @@ erDiagram
         BigInt id PK "telegram user_id"
         String username "null после удаления ПДн"
         String firstName
+        String languageCode "язык клиента, не таймзона"
         String timezone "из Mini App, дефолт Europe-Moscow"
         BigInt referrerId FK
         String referralCode "unique"
         DateTime tosAcceptedAt
+        Boolean notificationsOptIn "push только по явному согласию"
         DateTime deletedAt "soft-delete на время очистки"
+    }
+    DeletedUserTombstone {
+        String userIdHash PK "соль плюс хэш удалённого user_id, антифрод рефералки"
+        DateTime deletedAt
     }
     SubscriptionPeriod {
         String id PK

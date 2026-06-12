@@ -116,6 +116,8 @@ model GiftCode {
 
   buyer   User     @relation("GiftBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
   payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([buyerId])
 }
 
 enum RewardType {

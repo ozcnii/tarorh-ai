@@ -44,6 +44,18 @@ describe('pickActivePeriod', () => {
     const grant = period('2026-06-10', '2026-07-10', 'ADMIN_GRANT', 'PREMIUM');
     expect(pickActivePeriod([paid, grant], NOW)).toBe(grant);
   });
+
+  it('приоритет ТАРИФА над датой: PREMIUM-грант до июля побеждает LIGHT до августа (баг review)', () => {
+    const light = period('2026-06-01', '2026-08-01', 'STARS', 'LIGHT');
+    const premium = period('2026-06-10', '2026-07-01', 'ADMIN_GRANT', 'PREMIUM');
+    expect(pickActivePeriod([light, premium], NOW)).toBe(premium);
+  });
+
+  it('равные тарифы → побеждает более поздний expiresAt', () => {
+    const shorter = period('2026-06-01', '2026-06-20', 'STARS', 'PRO');
+    const longer = period('2026-06-05', '2026-07-05', 'GIFT', 'PRO');
+    expect(pickActivePeriod([shorter, longer], NOW)).toBe(longer);
+  });
 });
 
 describe('isReadOnly (decisions §4.2)', () => {
@@ -88,5 +100,11 @@ describe('nextPeriodStart (продление от max(now, expiresAt))', () => 
   it('с активной — от её expiresAt', () => {
     const p = period('2026-06-01', '2026-07-01');
     expect(nextPeriodStart([p], NOW)).toEqual(p.expiresAt);
+  });
+
+  it('будущий наслоённый период (гифт поверх подписки) сдвигает старт за себя (баг review)', () => {
+    const active = period('2026-06-01', '2026-07-01', 'STARS');
+    const futureGift = period('2026-07-01', '2026-08-01', 'GIFT');
+    expect(nextPeriodStart([active, futureGift], NOW)).toEqual(futureGift.expiresAt);
   });
 });

@@ -1,20 +1,34 @@
 /**
  * Чистые хелперы подписки (system-design §5):
- *  - активная подписка = период с max(expiresAt) > now;
+ *  - активный период = покрывает «сейчас»; при нескольких — высший тариф,
+ *    при равных тарифах — более поздний expiresAt;
  *  - read-only = периоды были, активного нет (decisions §4.2);
- *  - «была подписка» для рефералки = есть период с source != REFERRAL (decisions §6.2).
+ *  - «была подписка» для рефералки = есть период с source != REFERRAL (decisions §6.2);
+ *  - новый период стартует от max(now, самый поздний expiresAt по ВСЕЙ истории) —
+ *    включая будущие наслоённые периоды (гифт поверх активной подписки).
  * Работают над массивом периодов — тестируются без БД.
  */
-import type { SubscriptionPeriod } from '@prisma/client';
+import type { SubscriptionPeriod, SubTier } from '@prisma/client';
 
 export type PeriodLike = Pick<SubscriptionPeriod, 'tier' | 'startsAt' | 'expiresAt' | 'source'>;
 
-/** Активный период с самым поздним expiresAt (или null). */
+const TIER_RANK: Record<SubTier, number> = { LIGHT: 1, PRO: 2, PREMIUM: 3 };
+
+/**
+ * Период, определяющий текущий тариф пользователя:
+ * среди покрывающих «сейчас» — высший тариф, при равенстве — поздний expiresAt.
+ */
 export function pickActivePeriod<T extends PeriodLike>(periods: readonly T[], now: Date): T | null {
   let best: T | null = null;
   for (const p of periods) {
     if (p.expiresAt <= now || p.startsAt > now) continue;
-    if (!best || p.expiresAt > best.expiresAt) best = p;
+    if (
+      !best ||
+      TIER_RANK[p.tier] > TIER_RANK[best.tier] ||
+      (TIER_RANK[p.tier] === TIER_RANK[best.tier] && p.expiresAt > best.expiresAt)
+    ) {
+      best = p;
+    }
   }
   return best;
 }
@@ -29,8 +43,15 @@ export function hasEverHadPaidPeriod(periods: readonly PeriodLike[]): boolean {
   return periods.some((p) => p.source !== 'REFERRAL');
 }
 
-/** Точка старта нового периода: продление от конца текущего, иначе от now. */
+/**
+ * Точка старта нового периода: max(now, самый поздний expiresAt всей истории).
+ * Именно всей: будущий наслоённый период (гифт) тоже сдвигает старт,
+ * иначе покупка перекрыла бы уже оплаченное время.
+ */
 export function nextPeriodStart(periods: readonly PeriodLike[], now: Date): Date {
-  const active = pickActivePeriod(periods, now);
-  return active && active.expiresAt > now ? active.expiresAt : now;
+  let latest = now;
+  for (const p of periods) {
+    if (p.expiresAt > latest) latest = p.expiresAt;
+  }
+  return latest;
 }
