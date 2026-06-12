@@ -11,5 +11,9 @@
   },
   "scripts": {
     "build": "tsc -b"
+  },
+  "dependencies": {
+    "@taroth/matrix": "workspace:*",
+    "sharp": "^0.34.0"
   }
 }

@@ -36,6 +36,7 @@ beforeAll(async () => {
     calc: new CalcService(kv, now),
     limits: new LimitsService(kv, now),
     throttler: new TelegramThrottler(kv, now, async () => undefined, 1000),
+    enqueueRenderPng: async () => undefined,
     log: () => undefined,
     botInfo: BOT_INFO,
   });

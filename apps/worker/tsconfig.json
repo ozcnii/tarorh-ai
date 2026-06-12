@@ -4,6 +4,24 @@
     "rootDir": "src",
     "outDir": "dist"
   },
-  "include": ["src"],
-  "references": [{ "path": "../../packages/shared" }]
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../packages/shared"
+    },
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/matrix"
+    },
+    {
+      "path": "../../packages/render"
+    },
+    {
+      "path": "../../packages/storage"
+    }
+  ]
 }

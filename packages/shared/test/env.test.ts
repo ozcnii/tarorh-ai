@@ -33,10 +33,24 @@ describe('loadEnv: позитивные кейсы', () => {
     expect(env.BOT_MODE).toBe('webhook');
   });
 
-  it('s3-драйвер не требует STORAGE_LOCAL_DIR', () => {
+  it('s3-драйвер не требует STORAGE_LOCAL_DIR, но требует S3_*', () => {
     const { STORAGE_LOCAL_DIR: _omit, ...rest } = valid;
-    const env = loadEnv({ ...rest, STORAGE_DRIVER: 's3' });
+    const env = loadEnv({
+      ...rest,
+      STORAGE_DRIVER: 's3',
+      S3_ENDPOINT: 'https://s3.example.com',
+      S3_BUCKET: 'taroth',
+      S3_ACCESS_KEY_ID: 'key',
+      S3_SECRET_ACCESS_KEY: 'secret',
+    });
     expect(env.STORAGE_DRIVER).toBe('s3');
+    expect(env.S3_REGION).toBe('us-east-1'); // дефолт
+  });
+
+  it('s3 без S3_BUCKET/ключей — отказ с перечислением', () => {
+    const { STORAGE_LOCAL_DIR: _omit, ...rest } = valid;
+    expect(() => loadEnv({ ...rest, STORAGE_DRIVER: 's3' })).toThrowError(/S3_ENDPOINT/);
+    expect(() => loadEnv({ ...rest, STORAGE_DRIVER: 's3' })).toThrowError(/S3_BUCKET/);
   });
 });
 

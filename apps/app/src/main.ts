@@ -2,9 +2,11 @@
  * Точка входа app: polling (dev) / webhook (prod) — system-design §11.6.
  * Webhook защищён secret_token (§11.3).
  */
+import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 import pino from 'pino';
-import { loadEnv } from '@taroth/shared';
+import { QUEUE_DEFAULT_JOB_OPTIONS, QUEUE_RENDER_PNG, loadEnv } from '@taroth/shared';
+import type { RenderPngJobData } from '@taroth/shared';
 import { createPrismaClient } from '@taroth/db';
 import {
   CalcService,
@@ -26,12 +28,22 @@ const kv = new RedisKv(redis);
 const clock = () => new Date();
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+// BullMQ требует отдельное соединение с maxRetriesPerRequest:null
+const queueRedis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
+const renderQueue = new Queue<RenderPngJobData>(QUEUE_RENDER_PNG, {
+  connection: queueRedis,
+  defaultJobOptions: QUEUE_DEFAULT_JOB_OPTIONS,
+});
+
 const bot = createBot({
   token: env.BOT_TOKEN,
   profile: new ProfileService(new PrismaUserStore(prisma), clock),
   calc: new CalcService(kv, clock),
   limits: new LimitsService(kv, clock),
   throttler: new TelegramThrottler(kv, clock, sleep),
+  enqueueRenderPng: async (data) => {
+    await renderQueue.add('card', data);
+  },
   log: (msg, fields) => log.info(fields ?? {}, msg),
 });
 

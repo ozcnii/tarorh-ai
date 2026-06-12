@@ -36,12 +36,16 @@ function makeHarness(startTime = new Date('2026-06-12T10:00:00Z')) {
   const users = memoryUsers();
   const sent: Sent[] = [];
 
+  const enqueued: unknown[] = [];
   const bot = createBot({
     token: 'test:token',
     profile: new ProfileService(users, now),
     calc: new CalcService(kv, now),
     limits: new LimitsService(kv, now),
     throttler: new TelegramThrottler(kv, now, async (ms) => advance(ms), 1000),
+    enqueueRenderPng: async (data) => {
+      enqueued.push(data);
+    },
     log: () => undefined,
     botInfo: BOT_INFO,
   });
@@ -90,7 +94,7 @@ function makeHarness(startTime = new Date('2026-06-12T10:00:00Z')) {
     return String(msgs.at(-1)?.payload['text'] ?? '');
   };
 
-  return { bot, users, sent, text, callback, lastText, advance };
+  return { bot, users, sent, enqueued, text, callback, lastText, advance };
 }
 
 describe('бот: онбординг и ToS-гейт', () => {
@@ -143,6 +147,16 @@ describe('бот: расчёт', () => {
     const out = h.lastText();
     expect(out).toContain('Точка Миссии: аркан 6');
     expect(out).toContain('Кармический хвост: 3 – 12 – 9');
+    // картинка поставлена в очередь рендера
+    expect(h.enqueued).toHaveLength(1);
+    expect(h.enqueued[0]).toMatchObject({ chatId: 10, format: 'square' });
+  });
+
+  it('кнопки под карточкой: «Сохранить» и «Расширить» отвечают тизером (до фич 07/08)', async () => {
+    await h.bot.handleUpdate(h.callback('save:request'));
+    expect(h.lastText()).toContain('подписку');
+    await h.bot.handleUpdate(h.callback('expand:request'));
+    expect(h.lastText()).toContain('разбор');
   });
 
   it('словесный формат тоже работает', async () => {
@@ -156,9 +170,10 @@ describe('бот: расчёт', () => {
     expect(h.lastText()).toContain('Личность: аркан 11');
   });
 
-  it('не-дата → дружелюбная подсказка форматов', async () => {
+  it('не-дата → дружелюбная подсказка форматов; рендер НЕ ставится в очередь', async () => {
     await h.bot.handleUpdate(h.text('кто я по знаку зодиака?'));
     expect(h.lastText()).toContain('не получилось разобрать дату');
+    expect(h.enqueued).toHaveLength(0);
   });
 
   it('несуществующая дата → доменная ошибка дружелюбно (31.02.2000)', async () => {

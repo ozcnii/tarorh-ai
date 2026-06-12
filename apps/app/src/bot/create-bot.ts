@@ -12,6 +12,7 @@ import {
   type Throttler,
 } from '@taroth/core';
 import { InvalidBirthDateError } from '@taroth/matrix';
+import type { RenderPngJobData } from '@taroth/shared';
 import { formatPersonalResult } from './format-result.js';
 import { parseBirthDateInput } from './parse-date.js';
 
@@ -21,6 +22,8 @@ export interface BotDeps {
   calc: CalcService;
   limits: LimitsService;
   throttler: Throttler;
+  /** постановка рендера карточки в очередь (worker дорисует и пришлёт фото) */
+  enqueueRenderPng: (data: RenderPngJobData) => Promise<void>;
   /** лог без ПДн: только идентификаторы и тип события */
   log: (msg: string, fields?: Record<string, unknown>) => void;
   /** для тестов: пропуск getMe */
@@ -91,6 +94,16 @@ export function createBot(deps: BotDeps): Bot {
     });
   });
 
+  // кнопки под карточкой: тизеры до реализации подписок (07) и ИИ-разборов (08)
+  bot.callbackQuery('save:request', async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await ctx.reply('Сохранение матриц входит в подписку — она появится совсем скоро ✨');
+  });
+  bot.callbackQuery('expand:request', async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await ctx.reply('Расширенный ИИ-разбор уже в работе — загляни через пару дней 🔮');
+  });
+
   bot.callbackQuery(TOS_CALLBACK, async (ctx) => {
     const userId = BigInt(ctx.from.id);
     const { user } = await deps.profile.ensureUser({ id: userId, firstName: ctx.from.first_name });
@@ -128,6 +141,14 @@ export function createBot(deps: BotDeps): Bot {
       // correlationId: update_id; дату НЕ логируем (ПДн)
       deps.log('bot:calc_ok', { user_id: String(userId), update_id: ctx.update.update_id });
       await ctx.reply(formatPersonalResult(matrix));
+      // картинку дорисует worker и пришлёт следом (PRD: ≤ 3 c)
+      await deps.enqueueRenderPng({
+        chatId: ctx.chat.id,
+        userId: String(userId),
+        name: from.first_name,
+        birthDate,
+        format: 'square',
+      });
     } catch (e) {
       if (e instanceof InvalidBirthDateError) {
         await ctx.reply(`Такой даты не бывает 🙈 ${e.message}. Попробуй ещё раз!`);
