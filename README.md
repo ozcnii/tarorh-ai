@@ -18,6 +18,31 @@ pnpm check                  # полный конвейер: lint → build → 
 
 Порты compose переопределяются через `PG_PORT` / `REDIS_PORT`, если заняты.
 
+## Локальная проверка бота
+
+**Основной способ — polling (дефолт), туннели не нужны:** `BOT_MODE=polling` в `.env`,
+`pnpm dev` → бот онлайн, пишите ему в Telegram. Webhook для локальной разработки не требуется.
+
+**Webhook-режим** нужен только на staging/prod. Его механика (приём апдейтов, проверка
+`secret_token`) покрыта тестами без Telegram (`apps/app/test/webhook.test.ts`). Если нужно
+прогнать его локально против настоящего Telegram — поднимите туннель:
+
+```bash
+cloudflared tunnel --url http://localhost:8080   # бесплатно, без регистрации (или ngrok)
+# в .env: BOT_MODE=webhook, WEBHOOK_URL=https://<выданный-адрес>, WEBHOOK_SECRET=<строка>
+pnpm dev
+```
+
+Проверить защиту вебхука руками:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -X POST localhost:8080/telegram/webhook \
+  -H 'content-type: application/json' -d '{"update_id":1}'        # 401 — без секрета
+curl -s -o /dev/null -w '%{http_code}\n' -X POST localhost:8080/telegram/webhook \
+  -H 'content-type: application/json' \
+  -H "x-telegram-bot-api-secret-token: $WEBHOOK_SECRET" -d '{"update_id":1}'   # 200
+```
+
 ## Структура
 
 ```

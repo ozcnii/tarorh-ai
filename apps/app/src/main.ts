@@ -2,14 +2,13 @@
  * Точка входа app: polling (dev) / webhook (prod) — system-design §11.6.
  * Webhook защищён secret_token (§11.3).
  */
-import Fastify from 'fastify';
 import { Redis } from 'ioredis';
 import pino from 'pino';
-import { webhookCallback } from 'grammy';
 import { loadEnv } from '@taroth/shared';
 import { createPrismaClient } from '@taroth/db';
 import { createPrismaUserStore, createRedisKv, createTelegramThrottler } from '@taroth/core';
 import { createBot } from './bot/create-bot.js';
+import { WEBHOOK_PATH, createWebhookServer } from './server.js';
 
 const env = loadEnv();
 const log = pino({ name: 'app' });
@@ -29,8 +28,6 @@ const bot = createBot({
   log: (msg, fields) => log.info(fields ?? {}, msg),
 });
 
-const WEBHOOK_PATH = '/telegram/webhook';
-
 async function main(): Promise<void> {
   if (env.BOT_MODE === 'polling') {
     log.info('bot: polling-режим (dev)');
@@ -41,8 +38,7 @@ async function main(): Promise<void> {
   }
 
   // webhook-режим: Fastify + проверка secret_token заголовка
-  const server = Fastify({ logger: false });
-  server.post(WEBHOOK_PATH, webhookCallback(bot, 'fastify', { secretToken: env.WEBHOOK_SECRET! }));
+  const server = createWebhookServer(bot, env.WEBHOOK_SECRET!);
   await server.listen({ host: '0.0.0.0', port: 8080 });
   await bot.api.setWebhook(`${env.WEBHOOK_URL!}${WEBHOOK_PATH}`, {
     secret_token: env.WEBHOOK_SECRET!,
