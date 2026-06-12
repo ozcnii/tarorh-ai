@@ -88,14 +88,14 @@ taroth-ai/
 
 *Исходник схемы: [diagrams/src/04-core.mmd](diagrams/src/04-core.mmd), перегенерация: `docs/diagrams/render.sh`*
 
-Межгрупповые связи на схеме не показаны, чтобы не шуметь (они в таблице ниже): `calc`/`chat` используют `limits`; `daily-arcana` читает `settings`; `profile` связан с `subscription`; `admin` управляет `subscription`, `content` и `settings`.
+Межгрупповые связи на схеме не показаны, чтобы не шуметь (они в таблице ниже): `calc`/`chat` используют `limits`; `daily-arcana` и `referral` читают `settings` (расписание, размер реферальной скидки); `profile` связан с `subscription`; `admin` управляет `subscription`, `content` и `settings`.
 
 | Модуль | Ответственность | Внешние пакеты |
 |--------|-----------------|----------------|
 | `profile` | Пользователи, таймзона, принятие ToS, удаление ПДн (152-ФЗ) | db |
 | `subscription` | Периоды подписок, тарифы, read-only режим, подарочные гифт-коды | db, payments |
 | `limits` | Счётчики: ИИ-чат 50/500 в день, совместимость 1/мес (Free), rate limit | Redis |
-| `referral` | Атрибуция `?start=` / `?startapp=`, 7 дней Pro приглашённому, скидки 299 ₽ | db |
+| `referral` | Атрибуция `?start=`/`?startapp=`; приглашённому 7 дней Pro; рефереру за регистрацию приглашённого: **+1 день Pro** (если не было платных периодов) или **скидка из настроек админки** (decisions §6.2) | db, settings |
 | `calc` | Оркестрация расчёта: эфемерно в Redis (Free) / персист в PG (подписчик) | matrix, db, Redis |
 | `content` | CRUD `ArcanaDescription`, сборка шаблонного free-разбора без LLM | db |
 | `interpretation` | LLM-разборы: расширенный, прогнозы, краткие саммари, разборы дневника | llm, db |

@@ -67,8 +67,10 @@ erDiagram
         String id PK
         BigInt referrerId FK
         BigInt invitedId "unique, антифрод"
-        Decimal discountRub "299"
-        String appliedPaymentId "когда использована"
+        String rewardType "PRO_DAY или DISCOUNT"
+        Decimal discountRub "для DISCOUNT, из AppSetting на момент начисления"
+        String periodId FK "для PRO_DAY, созданный период"
+        String appliedPaymentId "для DISCOUNT, когда использована"
     }
     Note {
         String id PK
@@ -97,6 +99,6 @@ erDiagram
         String text "редактируется админкой"
     }
     AppSetting {
-        String key PK "free_daily_arcana_schedule и др"
+        String key PK "free_daily_arcana_schedule, referral_discount_rub и др"
         Json value "редактируется админкой"
     }
