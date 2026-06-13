@@ -16,7 +16,8 @@
     "migrate:dev": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
     "seed": "tsx src/seed.ts",
-    "import:content": "tsx src/import-content.ts"
+    "import:content": "tsx src/import-content.ts",
+    "studio": "DATABASE_URL=$(grep '^DATABASE_URL=' ../../.env | cut -d= -f2-) prisma studio"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
