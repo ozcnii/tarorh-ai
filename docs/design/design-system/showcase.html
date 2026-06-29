@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>taroth · Design System · «книжная роза»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf4ec; --paper-2:#f4ead9; --paper-3:#ece0cc; --paper-edge:#e6d8c4;
+    --card:#fffaf2; --card-rose:#f7e4e0; --card-peach:#fbe6d6; --card-sage:#e7ead8;
+    --rose:#c98a93; --rose-deep:#a8596b; --rose-soft:#e8c8c8; --rose-wash:#d9a3a3;
+    --mauve:#7d4f5a; --terracotta:#c9826b; --sage:#8a9577; --coral:#c4564f;
+    --ink:#3d2b2f; --ink-dim:#6a5559; --ink-mute:#9a878b; --on-accent:#fff5f1;
+    --tape-rose:rgba(201,138,147,.42); --tape-peach:rgba(217,163,163,.40); --tape-sage:rgba(138,149,119,.40); --tape-cream:rgba(201,130,107,.34);
+    --line:rgba(168,89,107,.20); --line-soft:rgba(168,89,107,.10); --chevron:#b89aa0;
+    --grad-r:linear-gradient(135deg,#e8b0b8,#c98a93 55%,#a8596b);
+    --grad-t:linear-gradient(135deg,#e0a084,#c9826b 60%,#a85e44);
+    --grad-c:linear-gradient(135deg,#df8a85,#c4564f 60%,#9c3a36);
+    --grain:radial-gradient(rgba(125,79,90,.045) .5px,transparent .6px);
+    --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+    --sh1:0 1px 0 var(--paper-edge),0 4px 10px -6px rgba(125,79,90,.20);
+    --sh2:0 1px 0 var(--paper-edge),0 10px 22px -14px rgba(125,79,90,.30),0 2px 4px -2px rgba(125,79,90,.12);
+    --sh3:0 2px 0 var(--paper-edge),0 16px 36px -20px rgba(168,89,107,.40),0 3px 6px -3px rgba(125,79,90,.18);
+    --sh-feat:0 14px 30px -16px rgba(168,89,107,.45),0 2px 0 var(--paper-edge);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{font-family:var(--sans);color:var(--ink);min-height:100vh}
+  body{background:
+      radial-gradient(900px 420px at 82% -5%,rgba(217,163,163,.55) 0%,transparent 56%),
+      radial-gradient(720px 480px at 0% 28%,rgba(201,130,107,.28) 0%,transparent 56%),
+      radial-gradient(700px 500px at 100% 70%,rgba(232,200,200,.45) 0%,transparent 58%),
+      linear-gradient(180deg,var(--paper),var(--paper-2));}
+  .wrap{max-width:1180px;margin:0 auto;padding:56px 32px 120px;position:relative}
+  .grain-bg{position:fixed;inset:0;pointer-events:none;background-image:var(--grain);background-size:5px 5px;opacity:.7;mix-blend-mode:multiply;z-index:0}
+  .wrap>*{position:relative;z-index:1}
+
+  /* ботаника в углах листа */
+  .botan{position:absolute;pointer-events:none;z-index:0;opacity:.5}
+  .botan svg{position:absolute}
+
+  .doc-head{margin-bottom:56px;position:relative}
+  .kicker{font-size:10px;letter-spacing:.35em;text-transform:uppercase;color:var(--rose-deep);font-weight:700;display:inline-flex;align-items:center;gap:8px}
+  .kicker::before,.kicker::after{content:'';width:14px;height:1px;background:var(--rose);opacity:.6}
+  h1{font-family:var(--serif);font-weight:500;font-size:46px;line-height:1;margin-top:14px;letter-spacing:-.012em}
+  h1 em{font-style:italic;font-weight:500;color:var(--rose-deep)}
+  .lead{font-size:15px;color:var(--ink-dim);margin-top:14px;max-width:680px;line-height:1.55}
+  .meta{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .pill{font-size:11px;letter-spacing:.04em;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1)}
+
+  section{margin-top:64px}
+  .sec-h{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+  .sec-h .n{font-family:var(--serif);font-size:14px;color:var(--terracotta);font-weight:600;font-style:italic}
+  .sec-h h2{font-family:var(--serif);font-size:30px;font-weight:500;letter-spacing:-.005em}
+  .sec-d{font-size:13px;color:var(--ink-mute);margin-bottom:26px;max-width:720px;line-height:1.55;font-family:var(--serif);font-style:italic}
+  .grid{display:grid;gap:14px}
+  .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:820px){.grid.cols-2,.grid.cols-3,.grid.cols-4{grid-template-columns:1fr}}
+
+  .swatch{background:var(--card);border:1px solid var(--paper-edge);border-radius:14px;overflow:hidden;box-shadow:var(--sh1)}
+  .swatch .chip{height:72px;display:flex;align-items:flex-end;padding:10px;font-size:11px;font-weight:700;letter-spacing:.04em}
+  .swatch .info{padding:11px 13px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px}
+  .swatch .info .name{font-weight:600;color:var(--ink)} .swatch .info .hex{font-family:var(--serif);color:var(--ink-mute);font-style:italic}
+
+  .demo{background:var(--card);border:1px solid var(--paper-edge);border-radius:14px;padding:18px;box-shadow:var(--sh1);position:relative}
+  .demo.feat{background:linear-gradient(150deg,#fbe6d6,#f7e4e0);border:1.5px solid var(--rose);box-shadow:var(--sh-feat);transform:rotate(-.4deg)}
+  .demo .lbl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose-deep);font-weight:700;margin-bottom:14px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .row.stack{flex-direction:column;align-items:stretch}
+  .note{font-size:11px;color:var(--ink-mute);margin-top:10px;line-height:1.5;font-family:var(--serif);font-style:italic}
+
+  .t-row{padding:14px 0;border-top:1px solid var(--line-soft);display:flex;align-items:baseline;gap:18px}
+  .t-row:first-child{border-top:none}
+  .t-row .name{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-mute);font-weight:700;width:130px;flex:none}
+  .t-row .spec{font-size:10px;color:var(--terracotta);font-family:var(--serif);font-style:italic;width:170px;flex:none}
+  .t-cap{font-size:10px;letter-spacing:.05em}
+  .t-label{font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
+  .t-body-sm{font-size:11.5px;line-height:1.5}
+  .t-body{font-size:13.5px;line-height:1.55}
+  .t-subtitle{font-size:15px;font-weight:600;letter-spacing:-.005em}
+  .t-h3{font-family:var(--serif);font-size:20px;font-weight:600}
+  .t-h2{font-family:var(--serif);font-size:26px;font-weight:600}
+  .t-h1{font-family:var(--serif);font-size:38px;font-weight:600;line-height:.98;letter-spacing:-.012em}
+  .t-h1 em{font-style:italic;font-weight:500;color:var(--rose-deep)}
+  .t-arcana{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--rose-deep);font-style:italic}
+  .t-hero{font-family:var(--serif);font-size:88px;font-weight:500;line-height:.85;color:var(--rose-deep);letter-spacing:-.04em;font-style:italic}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--sans);font-weight:700;font-size:14px;border-radius:18px;padding:14px 20px;border:none;cursor:pointer}
+  .btn svg{stroke:currentColor;width:17px;height:17px;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .btn--primary{background:var(--grad-r);color:var(--on-accent);box-shadow:0 14px 30px -13px rgba(168,89,107,.6),inset 0 1px 0 rgba(255,255,255,.4)}
+  .btn--secondary{background:var(--card);border:1px solid var(--line);color:var(--rose-deep);box-shadow:var(--sh1)}
+  .btn--secondary svg{stroke:var(--rose-deep)}
+  .btn--tertiary{background:transparent;color:var(--rose-deep);padding:10px 12px}
+  .btn--destructive{background:var(--grad-c);color:#fff5f1}
+  .btn--icon{background:var(--card);border:1px solid var(--line);padding:12px;color:var(--rose-deep);box-shadow:var(--sh1)}
+  .btn--sm{padding:9px 14px;font-size:12.5px;border-radius:14px}
+  .btn--lg{padding:17px 26px;font-size:15.5px}
+  .btn--disabled{opacity:.4;cursor:not-allowed}
+  .btn--loading{position:relative;color:transparent}
+  .btn--loading::after{content:'';position:absolute;width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .flabel{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--rose-deep);font-weight:700;margin:0 4px 8px;display:flex;align-items:center;gap:7px}
+  .flabel::after{content:'';flex:1;height:1px;background:var(--line);opacity:.6}
+  .field{display:flex;align-items:center;gap:11px;padding:15px;border-radius:13px;background:var(--card);border:1px solid var(--paper-edge);box-shadow:var(--sh1);position:relative}
+  .field svg{width:18px;height:18px;stroke:var(--rose-deep);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  .field .v{font-size:16px;color:var(--ink);font-weight:600;letter-spacing:.04em}
+  .field .v.ghost{color:var(--chevron);font-weight:500}
+  .field.active{border:1.5px solid var(--rose);box-shadow:0 0 0 4px rgba(201,138,147,.16),0 8px 18px -12px rgba(168,89,107,.3)}
+  .field.error{border:1.5px solid var(--coral)}
+  .field .err{position:absolute;left:4px;bottom:-18px;font-size:10.5px;color:var(--coral);font-family:var(--serif);font-style:italic}
+  .helper{font-size:10.5px;color:var(--ink-mute);margin:6px 4px 0;font-style:italic;font-family:var(--serif)}
+
+  .chip-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink-dim);cursor:pointer;box-shadow:var(--sh1)}
+  .chip-btn.sel{background:linear-gradient(150deg,#fbe6d6,#f7e4e0);border-color:var(--rose);color:var(--rose-deep)}
+  .chip-btn svg{width:13px;height:13px;stroke:var(--rose-deep);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ===== checkbox / radio (custom, themed) ===== */
+  .check,.radio{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--ink);user-select:none}
+  .check input,.radio input{position:absolute;opacity:0;width:0;height:0}
+  .check .box,.radio .box{width:24px;height:24px;flex:none;display:grid;place-items:center;transition:background var(--t-quick) var(--ease-out),border-color var(--t-quick),box-shadow var(--t-quick);background:var(--card)}
+  .check .box{border:2px solid var(--rose);border-radius:6px}
+  .radio .box{border:2px solid var(--rose);border-radius:50%;position:relative}
+  .check .box svg{width:14px;height:14px;stroke:var(--on-accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity var(--t-quick),transform var(--t-quick) var(--ease-spring)}
+  .radio .box::after{content:'';width:11px;height:11px;border-radius:50%;background:var(--rose-deep);opacity:0;transform:scale(.3);transition:opacity var(--t-quick),transform var(--t-quick) var(--ease-spring)}
+  .check input:checked + .box{background:var(--rose-deep);border-color:var(--rose-deep)}
+  .check input:checked + .box svg{opacity:1;transform:scale(1)}
+  .radio input:checked + .box{border-color:var(--rose-deep)}
+  .radio input:checked + .box::after{opacity:1;transform:scale(1)}
+  .check:hover .box,.radio:hover .box{border-color:var(--rose-deep)}
+  .check input:focus-visible + .box,.radio input:focus-visible + .box{outline:2px solid var(--rose-deep);outline-offset:2px}
+  .check input:disabled + .box,.radio input:disabled + .box{opacity:.4;cursor:not-allowed}
+  .sticker{font-size:8.5px;letter-spacing:.14em;font-weight:800;text-transform:uppercase;padding:4px 10px;border-radius:14px;background:var(--grad-r);color:var(--on-accent);transform:rotate(4deg);display:inline-block}
+  .badge{display:inline-block;font-size:9.5px;letter-spacing:.12em;font-weight:800;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:var(--grad-r);color:var(--on-accent)}
+  .badge.terra{background:var(--grad-t);color:#fff5f1}
+  .tape{display:inline-block;width:64px;height:18px;background:var(--tape-rose);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.2) 0 4px,transparent 4px 8px);transform:rotate(-6deg);opacity:.85}
+
+  .item{display:flex;align-items:center;gap:13px;padding:15px;border-radius:13px;background:var(--card);border:1px solid var(--paper-edge);box-shadow:var(--sh1);position:relative}
+  .item .icw{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;flex:none;background:linear-gradient(150deg,#f7e4e0,#eccfcf);border:1px solid #e8c8c8}
+  .item .icw svg{width:21px;height:21px}
+  .item .t{font-weight:600;font-size:15px;color:var(--ink)}
+  .item .d{font-size:11.5px;color:var(--ink-mute);margin-top:2px}
+  .item .go{margin-left:auto;color:var(--chevron);font-family:var(--serif);font-size:20px}
+  .item.feat{background:linear-gradient(150deg,#fbe6d6,#f7e4e0);border:1.5px solid var(--rose);box-shadow:var(--sh-feat);transform:rotate(-.4deg)}
+  .item.feat .icw{background:linear-gradient(150deg,#fff0ea,#fbdcc8);border-color:var(--terracotta)} .item.feat .icw svg{stroke:var(--rose-deep)} .item.feat .t{color:var(--rose-deep)}
+
+  .mod{padding:13px 14px;border-radius:12px;background:var(--card);border:1px solid var(--paper-edge);box-shadow:var(--sh1)}
+  .mod.open{background:linear-gradient(150deg,#fbe6d6,#f7e4e0);border:1.5px solid var(--rose);transform:rotate(.2deg)}
+  .mod .top{display:flex;align-items:center;gap:10px}
+  .mod .ttl{font-weight:700;font-size:13.5px;color:var(--ink)}
+  .mod .arc{margin-left:auto;font-family:var(--serif);font-size:22px;font-weight:600;color:var(--rose-deep);font-style:italic}
+  .mod .txt{font-size:11.5px;color:var(--ink-dim);line-height:1.55;margin-top:8px}
+  .mod.locked{opacity:.55}
+  .mod .lock{margin-left:auto;color:var(--ink-mute);font-size:14px}
+  .tier{padding:15px;border-radius:13px;background:var(--card);border:1px solid var(--paper-edge);box-shadow:var(--sh1);position:relative}
+  .tier.best{background:linear-gradient(150deg,#fbe6d6,#f7e4e0);border:1.6px solid var(--rose);box-shadow:0 16px 32px -18px rgba(168,89,107,.45);transform:rotate(-.3deg)}
+  .tier .h{display:flex;justify-content:space-between;align-items:baseline}
+  .tier .nm{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--ink)} .tier.best .nm{color:var(--rose-deep);font-style:italic}
+  .tier .pr{font-weight:800;font-size:15px;color:var(--rose-deep)} .tier.best .pr{color:var(--rose-deep)}
+  .tier .ds{font-size:11px;color:var(--ink-mute);margin-top:5px;line-height:1.5}
+
+  .skel{background:linear-gradient(90deg,var(--card) 25%,#f0e0d8 50%,var(--card) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:8px}
+  .skel.l{height:14px;width:60%} .skel.m{height:10px;width:90%;margin-top:6px}
+  @keyframes shimmer{to{background-position:-200% 0}}
+
+  .toast{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;font-size:12.5px;font-weight:600}
+  .toast--ok{background:#e7ead8;border:1px solid #c3cba6;color:#5c6a45}
+  .toast--err{background:rgba(196,86,79,.14);border:1px solid rgba(196,86,79,.4);color:#a23a34}
+  .toast svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  .crosslink{display:inline-block;margin-top:18px;font-family:var(--serif);font-size:14px;font-style:italic;color:var(--rose-deep);text-decoration:none;border-bottom:1px solid var(--rose-soft);padding-bottom:2px;transition:color var(--t-quick),border-color var(--t-quick)}
+  .crosslink:hover{color:var(--terracotta);border-color:var(--terracotta)}
+
+  /* чек-списки (SVG-маркеры через mask, без эмодзи) */
+  .chk-list{list-style:none;font-size:12.5px;line-height:1.9;color:var(--ink-dim);padding-left:22px}
+  .chk-list li{position:relative}
+  .chk-list li::before{content:'';position:absolute;left:-22px;top:6px;width:13px;height:13px;background-color:var(--rose-deep);-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:contain;mask-size:contain}
+  .chk-list.ok li::before{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>")}
+  .chk-list.no li::before{background-color:var(--coral);-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 6l12 12M18 6L6 18' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 6l12 12M18 6L6 18' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/></svg>")}
+
+  svg.ic{stroke:var(--rose-deep);stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  svg.ic-v{stroke:var(--mauve)}
+
+  .empty{text-align:center;padding:24px 14px;border:1px dashed var(--line);border-radius:14px;background:rgba(201,138,147,.05)}
+  .empty .ttl{font-family:var(--serif);font-size:18px;font-weight:500;color:var(--rose-deep);font-style:italic}
+  .empty .d{font-size:12px;color:var(--ink-mute);margin-top:6px}
+
+  .arcana-badge{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--rose);font-family:var(--serif);font-weight:600;color:var(--rose-deep);font-style:italic;box-shadow:var(--sh1)}
+  .arcana-badge.lg{width:50px;height:50px;font-size:22px}
+  .arcana-badge.terra{border-color:var(--terracotta);color:var(--terracotta)}
+  .matrix-mini{width:120px;height:120px}
+  .mx-fig{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .mx-fig figcaption{font-family:var(--serif);font-size:11px;color:var(--ink-mute);font-style:italic;letter-spacing:.04em}
+  .mx{flex:none}
+  .mx-full{width:620px;height:auto;max-width:100%;display:block}
+
+  /* чакры-таблица */
+  .chakras{width:100%;border-collapse:collapse;font-size:12px}
+  .chakras th,.chakras td{padding:7px 10px;text-align:center;border-bottom:1px solid var(--line-soft)}
+  .chakras th{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--rose-deep);font-weight:700}
+  .chakras td:first-child{text-align:left;font-family:var(--serif);color:var(--ink);font-style:italic}
+  .chakras td:not(:first-child){font-family:var(--serif);color:var(--rose-deep);font-weight:600}
+  .chakras tr.tot{background:linear-gradient(150deg,#fbe6d6,#f7e4e0)}
+  .chakras tr.tot td{font-weight:800;border-bottom:none}
+</style>
+</head>
+<body>
+<div class="grain-bg"></div>
+
+<!-- ботаника в углах листа -->
+<div class="botan" style="position:fixed;top:-10px;right:-20px;width:120px;height:200px;z-index:0">
+  <svg style="top:0;right:0;width:120px;height:200px;transform:rotate(20deg)" viewBox="0 0 60 120"><use href="#i-sprig"/></svg>
+</div>
+
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="doc-head">
+  <div class="kicker">Design System</div>
+  <h1>taroth · <em>книжная роза</em></h1>
+  <div class="lead">Полная дизайн-система Mini App «Матрицы Судьбы». Визуальная основа — мокап <strong>v2-1c-zine-rose</strong>: светлый пастельный зин, льняной белый + пыльно-розовый (dusty rose), акварельные размывы, зерно бумаги, hand-drawn ботаника. Этот файл — живой showcase; спека — в соседних .md.</div>
+  <div class="meta">
+    <span class="pill">зин-коллаж</span>
+    <span class="pill">light · пастель</span>
+    <span class="pill">Fraunces × Inter</span>
+    <span class="pill">WCAG AA</span>
+    <span class="pill">Telegram Mini App</span>
+  </div>
+<a class="crosslink" href="motion.html">→ Motion-каталог</a>
+</div>
+
+<!-- 1. ПАЛИТРА -->
+<section>
+  <div class="sec-h"><span class="n">01</span><h2>Палитра</h2></div>
+  <div class="sec-d">Светлая тема. Залочена. Льняной белый фон, пыльно-розовый акцент. Новых цветов не вводить.</div>
+  <div class="grid cols-4">
+    <div class="swatch"><div class="chip" style="background:#faf4ec;color:#7d4f5a">#faf4ec</div><div class="info"><span class="name">paper</span><span class="hex">лён</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#f4ead9;color:#7d4f5a">#f4ead9</div><div class="info"><span class="name">paper-2</span><span class="hex">глубже</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#e6d8c4;color:#7d4f5a">#e6d8c4</div><div class="info"><span class="name">paper-edge</span><span class="hex">край</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#fffaf2;color:#7d4f5a">#fffaf2</div><div class="info"><span class="name">card</span><span class="hex">карточка</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#c98a93;color:#fff">#c98a93</div><div class="info"><span class="name">rose</span><span class="hex">акцент</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#a8596b;color:#fff">#a8596b</div><div class="info"><span class="name">rose-deep</span><span class="hex">рамки/CTA</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#e8c8c8;color:#7d4f5a">#e8c8c8</div><div class="info"><span class="name">rose-soft</span><span class="hex">курсив</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#7d4f5a;color:#fff">#7d4f5a</div><div class="info"><span class="name">mauve</span><span class="hex">текст-роза</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#3d2b2f;color:#fff">#3d2b2f</div><div class="info"><span class="name">ink</span><span class="hex">текст</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#c9826b;color:#fff">#c9826b</div><div class="info"><span class="name">terracotta</span><span class="hex">2-й акцент</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#8a9577;color:#fff">#8a9577</div><div class="info"><span class="name">sage</span><span class="hex">success</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#c4564f;color:#fff">#c4564f</div><div class="info"><span class="name">coral</span><span class="hex">error</span></div></div>
+  </div>
+</section>
+
+<!-- 2. ТИПОГРАФИКА -->
+<section>
+  <div class="sec-h"><span class="n">02</span><h2>Типографика</h2></div>
+  <div class="sec-d">Fraunces (serif, заголовки + курсивные акценты) × Inter (sans, тело/UI). Шкала — от caption до hero-числа аркана.</div>
+  <div class="demo">
+    <div class="t-row"><span class="name">display · hero</span><span class="spec">Fraunces / 120 / .85 / -.04</span><span class="t-hero">21</span></div>
+    <div class="t-row"><span class="name">h1</span><span class="spec">Fraunces / 38 / .98 / -.012</span><span class="t-h1">А когда ты <em>родилась?</em></span></div>
+    <div class="t-row"><span class="name">h2</span><span class="spec">Fraunces / 26 / 1.1</span><span class="t-h2">Открой глубину</span></div>
+    <div class="t-row"><span class="name">h3</span><span class="spec">Fraunces / 20 / 1.15</span><span class="t-h3">Личный расчёт</span></div>
+    <div class="t-row"><span class="name">arcana</span><span class="spec">Fraunces italic / 22 / 1</span><span class="t-arcana">21</span></div>
+    <div class="t-row"><span class="name">subtitle</span><span class="spec">Inter / 15 / 1.3 / -.005</span><span class="t-subtitle">Твоя матрица по дате рождения</span></div>
+    <div class="t-row"><span class="name">body</span><span class="spec">Inter / 13.5 / 1.55</span><span class="t-body">Ты человек-итог: в тебе зрелость и масштаб, которые чувствуются сразу.</span></div>
+    <div class="t-row"><span class="name">body-sm</span><span class="spec">Inter / 11.5 / 1.5</span><span class="t-body-sm">Доход приходит через нестандартность и особый взгляд…</span></div>
+    <div class="t-row"><span class="name">label (uppercase)</span><span class="spec">Inter / 10 / .22em</span><span class="t-label">Дата рождения</span></div>
+    <div class="t-row"><span class="name">caption</span><span class="spec">Inter / 10 / .05em</span><span class="t-cap">пара секунд · без регистрации</span></div>
+  </div>
+</section>
+
+<!-- 3. КНОПКИ -->
+<section>
+  <div class="sec-h"><span class="n">03</span><h2>Кнопки</h2></div>
+  <div class="sec-d">5 вариантов × 3 размера. Primary — розовый градиент, светлый текст. Состояния: default/hover/active/focus/disabled/loading.</div>
+  <div class="grid cols-2">
+    <div class="demo">
+      <div class="lbl">варианты</div>
+      <div class="row stack" style="gap:12px">
+        <button class="btn btn--primary btn--lg"><svg viewBox="0 0 24 24"><path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"/></svg>Рассчитать матрицу</button>
+        <button class="btn btn--secondary"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg>Сохранить</button>
+        <button class="btn btn--tertiary">читать полностью →</button>
+        <div class="row">
+          <button class="btn btn--destructive btn--sm">Удалить</button>
+          <button class="btn btn--icon btn--sm"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+          <button class="btn btn--primary btn--sm">ОК</button>
+        </div>
+      </div>
+    </div>
+    <div class="demo">
+      <div class="lbl">состояния</div>
+      <div class="row stack" style="gap:12px">
+        <button class="btn btn--primary">default</button>
+        <button class="btn btn--primary" style="filter:brightness(1.05)">hover</button>
+        <button class="btn btn--primary" style="filter:brightness(.95)">active</button>
+        <button class="btn btn--primary btn--loading">loading</button>
+        <button class="btn btn--primary btn--disabled">disabled</button>
+        <button class="btn btn--secondary" style="outline:2px solid var(--rose-deep);outline-offset:2px">focused</button>
+      </div>
+      <div class="note">focus-ring — rose-deep, 2px, offset 2px (видимый для клавиатуры).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. ПОЛЯ -->
+<section>
+  <div class="sec-h"><span class="n">04</span><h2>Поля и формы</h2></div>
+  <div class="grid cols-2">
+    <div class="demo">
+      <div class="lbl">состояния</div>
+      <div class="flabel">Имя</div>
+      <div class="field"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0113 0"/></svg><div class="v ghost">введи имя</div></div>
+      <div class="flabel" style="margin-top:16px">Дата рождения · active</div>
+      <div class="field active"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/></svg><div class="v">21 · 03 · 1995</div></div>
+      <div class="flabel" style="margin-top:16px">Email · error</div>
+      <div class="field error"><div class="v" style="color:var(--coral)">cata@</div><span class="err">похоже, адрес неполный</span></div>
+      <div class="helper">helper — короткий, тёплый, курсивом.</div>
+    </div>
+    <div class="demo">
+      <div class="lbl">controls</div>
+      <div class="row stack" style="gap:12px;align-items:flex-start;margin-bottom:14px">
+        <label class="check"><input type="checkbox" checked><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>уведомления</label>
+        <label class="check"><input type="checkbox"><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>согласие на ПДн</label>
+        <label class="radio"><input type="radio" name="r" checked><span class="box"></span>личность</label>
+        <label class="radio"><input type="radio" name="r"><span class="box"></span>совместимость</label>
+      </div>
+      <div class="row" style="gap:8px;margin-bottom:14px">
+        <span class="chip-btn">совместимость</span>
+        <span class="chip-btn sel">личность <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+        <span class="chip-btn">ребёнок</span>
+      </div>
+      <div class="row" style="gap:8px;margin-bottom:14px">
+        <span class="sticker">сегодня</span>
+        <span class="badge">Pro</span>
+        <span class="badge terra">new</span>
+      </div>
+      <div class="row"><span class="tape"></span><span class="t-body-sm">washi-tape (4 пастельных цвета)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. КАРТОЧКИ И СПИСКИ -->
+<section>
+  <div class="sec-h"><span class="n">05</span><h2>Карточки и списки</h2></div>
+  <div class="grid cols-2">
+    <div class="demo">
+      <div class="lbl">MenuItem</div>
+      <div class="row stack" style="gap:10px">
+        <div class="item feat">
+          <div class="icw"><svg class="ic"><use href="#i-sparkle"/></svg></div>
+          <div><div class="t">Личный расчёт</div><div class="d">твоя матрица по дате рождения</div></div>
+          <div class="go">›</div>
+        </div>
+        <div class="item">
+          <div class="icw"><svg class="ic ic-v"><use href="#i-heart"/></svg></div>
+          <div><div class="t">Совместимость</div><div class="d">вы и важный человек</div></div>
+          <div class="go">›</div>
+        </div>
+      </div>
+      <div class="note">featured = «наклеено»: лёгкий поворот −0.4°, розовая matte-рамка, усиленная тёплая тень.</div>
+    </div>
+    <div class="demo">
+      <div class="lbl">Module (разбор)</div>
+      <div class="row stack" style="gap:8px">
+        <div class="mod open">
+          <div class="top"><svg class="ic" style="width:17px;height:17px"><use href="#i-sparkle"/></svg><span class="ttl">Личность</span><span class="arc">21</span></div>
+          <div class="txt">Ты <em style="color:var(--rose-deep);font-style:italic">человек-итог</em>: в тебе зрелость и масштаб…</div>
+        </div>
+        <div class="mod locked">
+          <div class="top"><svg class="ic" style="width:17px;height:17px"><use href="#i-briefcase"/></svg><span class="ttl">Деньги</span><span class="lock"><svg width="15" height="15" viewBox="0 0 24 24" style="stroke:var(--ink-mute);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span></div>
+        </div>
+      </div>
+      <div class="note">states: collapsed / open / locked(paywall). «more» → прогрессивное раскрытие.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ДОМЕННЫЕ КАРТОЧКИ -->
+<section>
+  <div class="sec-h"><span class="n">06</span><h2>Доменные карточки</h2></div>
+  <div class="grid cols-2">
+    <div class="demo">
+      <div class="lbl">ArcanaBadge × Tier</div>
+      <div class="row" style="gap:14px;margin-bottom:18px">
+        <span class="arcana-badge">6</span>
+        <span class="arcana-badge lg">21</span>
+        <span class="arcana-badge terra">9</span>
+      </div>
+      <div class="tier best">
+        <span class="badge" style="position:absolute;top:-10px;right:14px">выбор большинства</span>
+        <div class="h"><span class="nm">Pro</span><span class="pr">699&nbsp;₽</span></div>
+        <div class="ds">всё из Light · ИИ-эксперт · безлимит разборов</div>
+      </div>
+    </div>
+    <div class="demo" style="grid-column:1/-1">
+      <div class="lbl">Matrix · полная по эталону destinynums</div>
+      <div class="sub" style="margin-bottom:12px">Все видимые числа из референса находятся на самой звезде: ядро, внутренние линии, деньги/любовь и возрастной периметр.</div>
+      <div class="row" style="justify-content:center;padding:6px 0">
+        <figure class="mx-fig" style="width:100%">
+          <svg id="fullMatrixReference" class="mx mx-full" viewBox="-70 -45 840 805" role="img" aria-label="Полная матрица судьбы с возрастным кольцом и всеми внутренними числами"></svg>
+          <figcaption>эталонная полная звезда · без вынесенной таблицы · все числа на схеме</figcaption>
+        </figure>
+      </div>
+      <div class="note">На E03 матрица должна рендериться как полноценная схема, а не мини-иконка: внешний возрастной контур с интервалами, 8 крупных вершин, внутренний квадрат/ромб, вертикаль/горизонталь, линии мужского и женского рода, диагональ любви/денег и все дополнительные кружки внутри.</div>
+      <script>
+      (()=>{
+        const svg=document.getElementById('fullMatrixReference'); if(!svg) return;
+        const N='http://www.w3.org/2000/svg', mk=(t,a={},txt)=>{const e=document.createElementNS(N,t);for(const[k,v]of Object.entries(a))if(v!=null&&v!==false)e.setAttribute(k,v);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e};
+        mk('defs').innerHTML=`<filter id="paperSoft"><feDropShadow dx="0" dy="7" stdDeviation="10" flood-color="#7d4f5a" flood-opacity=".12"/></filter><marker id="arrRose" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#c4564f"/></marker><marker id="arrViolet" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8b4aa0"/></marker>`;
+        const C={ink:'#4b3037',line:'#7d4f5a',mut:'#8d6971',paper:'#fffaf2',paper2:'#faf4ec',rose:'#c98a93',deep:'#a8596b',vio:'#a06aa8',red:'#d94b54',blue:'#5f7ee8',cyan:'#72cbd0',green:'#b6dd78',orange:'#eca34e',yellow:'#f6df62'};
+        const P={L:[48,352],TL:[132,132],T:[350,52],TR:[568,132],R:[652,352],BR:[568,572],B:[350,660],BL:[132,572],C:[350,352]};
+        const O={L:[8,352],TL:[106,108],T:[350,18],TR:[594,108],R:[692,352],BR:[594,596],B:[350,704],BL:[106,596]};
+        const pts=o=>o.map(p=>p.join(',')).join(' '), line=(a,b,opt={})=>mk('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],...opt});
+        mk('rect',{x:-58,y:-35,width:816,height:785,rx:34,fill:'rgba(255,250,242,.78)',stroke:'rgba(201,138,147,.22)'});
+        mk('circle',{cx:350,cy:352,r:250,fill:'rgba(201,138,147,.08)'});mk('circle',{cx:350,cy:352,r:170,fill:'rgba(236,163,78,.05)'});
+        mk('polygon',{points:pts([O.L,O.TL,O.T,O.TR,O.R,O.BR,O.B,O.BL]),fill:'rgba(255,250,242,.22)',stroke:C.line,'stroke-width':2.15,'stroke-linejoin':'round'});
+        mk('polygon',{points:pts([P.TL,P.TR,P.BR,P.BL]),fill:'none',stroke:C.line,'stroke-width':2.05,'stroke-linejoin':'round',opacity:.9});
+        mk('polygon',{points:pts([P.L,P.T,P.R,P.B]),fill:'none',stroke:C.deep,'stroke-width':2.1,'stroke-linejoin':'round',opacity:.9});
+        [ [P.L,P.R], [P.T,P.B], [P.TL,P.BR], [P.TR,P.BL], [P.TL,P.TR], [P.BL,P.BR] ].forEach(([a,b])=>line(a,b,{stroke:C.line,'stroke-width':1.25,opacity:.52}));
+        line(P.C,[220,220],{stroke:C.vio,'stroke-width':2.4}); line(P.C,[480,483],{stroke:C.vio,'stroke-width':2.4});
+        line(P.C,[481,219],{stroke:C.red,'stroke-width':2.2}); line(P.C,[219,484],{stroke:C.red,'stroke-width':2.2});
+        line([350,552],[548,352],{stroke:C.mut,'stroke-width':1.05,'stroke-dasharray':'5 9',opacity:.42});
+        const text=(x,y,t,fs=14,fill=C.ink,weight=600,extra={})=>mk('text',{x,y,'text-anchor':'middle','dominant-baseline':'middle','font-family':'Inter, Arial, sans-serif','font-size':fs,'font-weight':weight,fill,...extra},t);
+        const node=(x,y,t,r=18,fill=C.paper,stroke=C.ink,fs=18,color=C.ink,sw=2.8)=>{const w=sw||4,st=sw?stroke:fill;mk('circle',{cx:x,cy:y,r,fill,stroke:st,'stroke-width':w,filter:r>28?'url(#paperSoft)':null});text(x,y,t,fs,color,700,{'font-family':'Fraunces, Georgia, serif'});};
+        // 8 главных вершин
+        node(48,352,'16',34,'#8b3ba7','#8b3ba7',44,'white',0); node(350,52,'12',34,'#8b3ba7','#8b3ba7',44,'white',0); node(652,352,'5',34,C.red,C.red,44,'white',0); node(350,660,'6',34,C.red,C.red,44,'white',0);
+        [[132,132,'10'],[568,132,'17'],[568,572,'11'],[132,572,'22']].forEach(n=>node(n[0],n[1],n[2],32,C.paper,C.ink,39,C.ink,3.2));
+        // внутренние вертикаль/горизонталь
+        [[350,115,'18',25,C.blue,'white'],[350,164,'6',20,C.cyan,'white'],[350,245,'18',18,C.green,'white'],[350,551,'18',18,C.orange,'white'],[350,597.5,'6',25,C.paper,C.ink]].forEach(n=>node(n[0],n[1],n[2],n[3],n[4],n[4]===C.paper?C.ink:n[4],n[3]*1.05,n[5],n[4]===C.paper?3:0));
+        [[111,352,'8',25,C.blue,'white'],[160,352,'10',20,C.cyan,'white'],[250,352,'22',18,C.green,'white'],[415,352,'6',23,C.paper,C.ink],[457,352,'18',16,C.paper,C.ink],[542.5,352,'17',18,C.orange,'white'],[589,352,'22',25,C.paper,C.ink]].forEach(n=>node(n[0],n[1],n[2],n[3],n[4],n[4]===C.paper?C.ink:n[4],n[3]*1.02,n[5],n[4]===C.paper?3:0));
+        // угловые внутренние пары
+        [[175,175,'8',25],[207,207,'16',17],[526,174,'22',25],[494,206,'5',17],[175,529,'5',25],[207,497,'10',17],[526,529,'10',25],[494,497,'17',17],[407,505,'8',22],[454,455,'8',22],[505,405,'7',20]].forEach(n=>node(n[0],n[1],n[2],n[3],C.paper,C.ink,n[3]*1.05,C.ink,3));
+        node(350,352,'12',38,C.yellow,C.yellow,42,C.ink,0);
+        const ah=(tip,from,c)=>{const a=Math.atan2(tip[1]-from[1],tip[0]-from[0]),s=11,w=8,bx=tip[0]-Math.cos(a)*s,by=tip[1]-Math.sin(a)*s,px=-Math.sin(a)*w/2,py=Math.cos(a)*w/2;mk('polygon',{points:`${tip[0]},${tip[1]} ${bx+px},${by+py} ${bx-px},${by-py}`,fill:c,stroke:'none'});};
+        ah([220,220],P.C,C.vio);ah([480,483],P.C,C.vio);ah([481,219],P.C,C.red);ah([219,484],P.C,C.red);
+        text(276,262,'линия мужского рода',13,C.mut,500,{transform:'rotate(47 276 262)'}); text(424,263,'линия женского рода',13,C.mut,500,{transform:'rotate(-48 424 263)'});
+        
+        // возрастной периметр
+        const verts=[O.L,O.TL,O.T,O.TR,O.R,O.BR,O.B,O.BL], sides=[[22,6,14,8,8,18,10],[15,5,9,22,11,7,19],[17,5,16,11,21,10,9],[11,12,7,22,4,9,14],[8,21,10,16,7,9,20],[21,10,9,17,22,5,11],[22,16,8,10,15,5,9],[10,6,17,11,20,9,7]], majors=['0\nлет','10\nлет','20\nлет','30\nлет','40\nлет','50\nлет','60\nлет','70\nлет'], mids=['5 лет','15 лет','25 лет','35 лет','45 лет','55 лет','65 лет','75 лет'];
+        const ranges=[['1–2,5','2,5–3,5','3,5–4','6–7,5','7,5–8,5','8,5–9'],['11–12,5','12,5–13,5','13,5–14','16–17,5','17,5–18,5','18,5–19'],['21–22,5','22,5–23,5','23,5–24','26–27,5','27,5–28,5','28,5–29'],['31–32,5','32,5–33,5','33,5–34','36–37,5','37,5–38,5','38,5–39'],['41–42,5','42,5–43,5','43,5–44','46–47,5','47,5–48,5','48,5–49'],['51–52,5','52,5–53,5','53,5–54','56–57,5','57,5–58,5','58,5–59'],['61–62,5','62,5–63,5','63,5–64','66–67,5','67,5–68,5','68,5–69'],['71–72,5','72,5–73,5','73,5–74','76–77,5','77,5–78,5','78,5–79']];
+        const interp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t], norm=v=>{const l=Math.hypot(v[0],v[1]);return [v[0]/l,v[1]/l]}, off=(p,n,d)=>[p[0]+n[0]*d,p[1]+n[1]*d];
+        const rangeOff=[-24,-18,-18,-24,-24,-18,-18,-24], midOff=[-38,-46,-46,-38,-38,-46,-46,-38], numOff=[24,22,22,24,24,22,22,24];
+        for(let i=0;i<8;i++){const a=verts[i],b=verts[(i+1)%8],mid=interp(a,b,.5),out=norm([mid[0]-350,mid[1]-352]);
+          sides[i].forEach((v,j)=>{const t=(j+1)/8,p=interp(a,b,t),q=off(p,out,numOff[i]);mk('circle',{cx:p[0],cy:p[1],r:j===3?4.7:3,fill:j===3?C.paper:C.line,stroke:C.line,'stroke-width':j===3?1.5:0,opacity:.95});text(q[0],q[1],String(v),13.2,C.ink,650)});
+          text(...off(mid,out,midOff[i]),mids[i],13,C.ink,800); ranges[i].forEach((r,j)=>{if(j===0||j===5)return;const t=[.15,.28,.40,.60,.72,.85][j],p=interp(a,b,t),q=off(p,out,rangeOff[i]);text(q[0],q[1],r,6.6,C.mut,500)});
+        }
+        [[8,352,-30,0],[106,108,-28,-22],[350,18,0,-30],[594,108,28,-22],[692,352,30,0],[594,596,28,22],[350,704,0,30],[106,596,-28,22]].forEach((m,i)=>{majors[i].split('\n').forEach((s,k)=>text(m[0]+m[2],m[1]+m[3]+k*13,s,13,C.ink,800))});
+      })();
+      </script>
+    </div>
+  </div>
+</section>
+
+<!-- 7. ФИДБЭК И СОСТОЯНИЯ -->
+<section>
+  <div class="sec-h"><span class="n">07</span><h2>Фидбэк и состояния</h2></div>
+  <div class="grid cols-3">
+    <div class="demo">
+      <div class="lbl">Toast</div>
+      <div class="row stack" style="gap:8px">
+        <div class="toast toast--ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Сохранено</div>
+        <div class="toast toast--err"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Не получилось, попробуем позже</div>
+      </div>
+    </div>
+    <div class="demo">
+      <div class="lbl">Skeleton</div>
+      <div class="skel l"></div><div class="skel m"></div><div class="skel m" style="width:70%"></div>
+      <div class="note">shimmer, повторяет форму контента.</div>
+    </div>
+    <div class="demo">
+      <div class="lbl">Empty state</div>
+      <div class="empty">
+        <div class="ttl">тут пока пусто</div>
+        <div class="d">сделай первый расчёт ✨</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. ИКОНОГРАФИЯ И ДЕКОР -->
+<section>
+  <div class="sec-h"><span class="n">08</span><h2>Иконография и декор</h2></div>
+  <div class="sec-d">Линейные hand-drawn символы (rose-deep stroke), plus ботаника (sprig, rose) в углах экранов, зерно бумаги, акварельные размывы, washi-tape.</div>
+  <div class="grid cols-2">
+    <div class="demo">
+      <div class="lbl">набор иконок</div>
+      <div class="row" style="gap:22px;justify-content:flex-start;padding:8px 0">
+        <svg class="ic" style="width:24px;height:24px"><use href="#i-sparkle"/></svg>
+        <svg class="ic" style="width:24px;height:24px"><use href="#i-heart"/></svg>
+        <svg class="ic ic-v" style="width:24px;height:24px"><use href="#i-child"/></svg>
+        <svg class="ic ic-v" style="width:24px;height:24px"><use href="#i-briefcase"/></svg>
+        <svg class="ic" style="width:24px;height:24px"><use href="#i-grid"/></svg>
+        <svg class="ic" style="width:24px;height:24px"><use href="#i-home"/></svg>
+        <svg class="ic" style="width:24px;height:24px"><use href="#i-cal"/></svg>
+        <svg class="ic" style="width:24px;height:24px"><use href="#i-share"/></svg>
+        <svg class="ic" style="width:24px;height:24px"><use href="#i-arrow"/></svg>
+        <svg class="ic" style="width:24px;height:24px"><use href="#i-check"/></svg>
+        <svg class="ic" style="width:24px;height:24px"><use href="#i-back"/></svg>
+      </div>
+      <div class="note">категории: навигация / действия / домен / состояния. Эмодзи — только в копирайте.</div>
+    </div>
+    <div class="demo">
+      <div class="lbl">декор зина</div>
+      <div class="row" style="gap:18px;align-items:center;padding:6px 0">
+        <svg style="width:50px;height:100px" viewBox="0 0 60 120"><use href="#i-sprig"/></svg>
+        <svg style="width:50px;height:50px" viewBox="0 0 60 60"><use href="#i-rose"/></svg>
+        <span class="tape"></span>
+        <span class="sticker">new</span>
+      </div>
+      <div class="note">ботаника — в углах, асимметрия, aria-hidden. Зерно (grain) поверх фона, mix-blend:multiply.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. MOTION -->
+<section>
+  <div class="sec-h"><span class="n">09</span><h2>Motion-язык</h2></div>
+  <div class="grid cols-2">
+    <div class="demo">
+      <div class="lbl">длительности (токены)</div>
+      <div class="t-body" style="line-height:2">
+        <strong style="color:var(--rose-deep)">--t-instant</strong> · 100ms — hover, press<br>
+        <strong style="color:var(--rose-deep)">--t-quick</strong> · 200ms — вкладка, подсказка<br>
+        <strong style="color:var(--rose-deep)">--t-standard</strong> · 320ms — раскрытие, переход<br>
+        <strong style="color:var(--rose-deep)">--t-ritual</strong> · 700ms — матрица, аркан
+      </div>
+    </div>
+    <div class="demo">
+      <div class="lbl">easings + ритуалы</div>
+      <div class="t-body" style="line-height:2">
+        <strong style="color:var(--terracotta)">--ease-out</strong> появление · <strong style="color:var(--terracotta)">--ease-spring</strong> пружина<br>
+        Появление матрицы: узлы прилетают по одному, центр «приклеивается» последним.<br>
+        Аркан дня: переворот карты. Haptics: light(тап) / success(результат).<br>
+        <span style="color:var(--ink-mute)">reduce-motion → instant-fade.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. A11Y + АНТИПАТТЕРНЫ -->
+<section>
+  <div class="sec-h"><span class="n">10</span><h2>a11y · антипаттерны</h2></div>
+  <div class="grid cols-2">
+    <div class="demo">
+      <div class="lbl">a11y (WCAG AA)</div>
+      <ul class="chk-list ok">
+        <li>контраст ≥ 4.5:1 (тело) / 3:1 (крупный)</li>
+        <li>тёмный текст на светлой бумаге — инверсный контроль</li>
+        <li>тап-таргет ≥ 44×44px</li>
+        <li>видимый focus-ring (rose-deep)</li>
+        <li>статус не только цветом (иконка/текст)</li>
+        <li>reduce-motion → instant-fade</li>
+        <li>декор aria-hidden, role/aria на оверлеях</li>
+      </ul>
+    </div>
+    <div class="demo feat">
+      <div class="lbl">антипаттерны (НЕ делать)</div>
+      <ul class="chk-list no">
+        <li>тёмные фиолетово-золотые градиенты, неон, стекло/blur</li>
+        <li>цвета вне палитры · чистый #000 / #fff</li>
+        <li>жёсткие чёрные тени — только мягкие тёплые</li>
+        <li>эмодзи как статус-иконка</li>
+        <li>идеальная симметрия (зин = лёгкие перекосы)</li>
+        <li>прятать focus-ring, тап-таргет &lt; 44px</li>
+        <li>экран без loading/error/empty</li>
+        <li>«типичный ИИ»-вид</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div><!-- /wrap -->
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5l1.8 5L19 10l-5.2 1.5L12 17l-1.8-5.5L5 10l5.2-1.5z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.6C12 20.6 3.2 14.7 3.2 9 3.2 6.1 5.3 4.2 7.7 4.2c1.9 0 3.4 1.1 4.3 2.6.9-1.5 2.4-2.6 4.3-2.6 2.4 0 4.5 1.9 4.5 4.8 0 5.7-8.8 11.6-8.8 11.6z"/></symbol>
+  <symbol id="i-child" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.4"/><path d="M12 8.4V15M8 11h8M9 20l3-5 3 5"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 012-2h3a2 2 0 012 2v1.5M3 12.5h18"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.4"/><circle cx="17" cy="6" r="2.4"/><circle cx="17" cy="18" r="2.4"/><path d="M8.2 11l6.6-3.8M8.2 13l6.6 3.8"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <!-- ботаника -->
+  <symbol id="i-sprig" viewBox="0 0 60 120"><path d="M30 118C30 80 30 40 30 4" stroke="#a8596b" stroke-width="1" fill="none"/>
+    <g fill="none" stroke="#c9826b" stroke-width="1"><path d="M30 30c-8-4-16-2-20 4 4 6 12 8 20 4z"/><path d="M30 30c8-4 16-2 20 4-4 6-12 8-20 4z"/>
+    <path d="M30 52c-8-4-16-2-20 4 4 6 12 8 20 4z"/><path d="M30 52c8-4 16-2 20 4-4 6-12 8-20 4z"/>
+    <path d="M30 76c-7-3-13-1-16 4 3 5 9 7 16 4z"/><path d="M30 76c7-3 13-1 16 4-3 5-9 7-16 4z"/></g>
+    <circle cx="30" cy="8" r="3.5" fill="#c98a93" stroke="none"/></symbol>
+  <symbol id="i-rose" viewBox="0 0 60 60"><g fill="none" stroke="#a8596b" stroke-width="1">
+    <circle cx="30" cy="30" r="3"/><path d="M30 27c-4 0-7 3-7 7 0-4 3-7 7-7z"/>
+    <path d="M23 30c-3 2-3 7 0 10-2-3-2-7 0-10z"/><path d="M37 30c3 2 3 7 0 10 2-3 2-7 0-10z"/>
+    <path d="M30 37c-4 0-7-3-7-7"/><path d="M30 37c4 0 7-3 7-7"/>
+    <path d="M30 18c0 6-4 10-10 12M30 18c0 6 4 10 10 12M30 42c0-6-4-10-10-12M30 42c0-6 4-10 10-12"/></g></symbol>
+</defs></svg>
+</body>
+</html>

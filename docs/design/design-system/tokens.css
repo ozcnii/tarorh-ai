@@ -1,0 +1,186 @@
+/* ============================================================
+   taroth · Design System — tokens
+   Основа: v2-1c-zine-rose (светлый пастельный зин: льняной белый
+   + пыльно-розовый dusty rose, акварельные размывы, зерно, ботаника)
+   Трёхуровневая модель: primitive → semantic → component
+   ============================================================ */
+
+:root{
+  /* ---------- 1. PRIMITIVES (палитра — залочена) ---------- */
+  /* бумага — льняной белый, не чистый */
+  --c-paper:#faf4ec;
+  --c-paper-2:#f4ead9;
+  --c-paper-3:#ece0cc;
+  --c-paper-edge:#e6d8c4;
+
+  /* карточки (светлее/варианты бумаги) */
+  --c-card:#fffaf2;
+  --c-card-rose:#f7e4e0;
+  --c-card-peach:#fbe6d6;
+  --c-card-sage:#e7ead8;
+
+  /* розы — dusty rose / book rose */
+  --c-rose:#c98a93;
+  --c-rose-deep:#a8596b;
+  --c-rose-soft:#e8c8c8;
+  --c-rose-wash:#d9a3a3;
+
+  /* tertiary */
+  --c-mauve:#7d4f5a;
+  --c-terracotta:#c9826b;
+  --c-sage:#8a9577;
+  --c-coral:#c4564f;              /* error — тёплый, не агрессивный */
+
+  /* чернила (тёмный текст на светлой бумаге) */
+  --c-ink:#3d2b2f;
+  --c-ink-dim:#6a5559;
+  --c-ink-mute:#9a878b;
+  --c-on-accent:#fff5f1;          /* светлый текст поверх розового CTA */
+
+  /* washi-tape (пастельные) */
+  --c-tape-rose:rgba(201,138,147,.42);
+  --c-tape-peach:rgba(217,163,163,.40);
+  --c-tape-sage:rgba(138,149,119,.40);
+  --c-tape-cream:rgba(201,130,107,.34);
+
+  /* линии */
+  --c-line:rgba(168,89,107,.20);
+  --c-line-soft:rgba(168,89,107,.10);
+  --c-chevron:#b89aa0;
+
+  /* ---------- 2. SEMANTIC (роли) ---------- */
+  --color-bg:var(--c-paper);
+  --color-bg-2:var(--c-paper-2);
+  --color-surface:var(--c-card);
+  --color-surface-rose:var(--c-card-rose);
+  --color-surface-peach:var(--c-card-peach);
+  --color-surface-sage:var(--c-card-sage);
+  --color-edge:var(--c-paper-edge);
+
+  --color-text:var(--c-ink);
+  --color-text-dim:var(--c-ink-dim);
+  --color-text-mute:var(--c-ink-mute);
+  --color-text-on-accent:var(--c-on-accent);
+
+  --color-accent:var(--c-rose);           /* первичный акцент (dusty rose) */
+  --color-accent-deep:var(--c-rose-deep);
+  --color-accent-soft:var(--c-rose-soft);
+  --color-accent-2:var(--c-terracotta);   /* вторичный (тёплый) */
+  --color-accent-3:var(--c-mauve);        /* третичный (глубокий текст-роза) */
+
+  --color-success:var(--c-sage);
+  --color-warning:var(--c-terracotta);
+  --color-error:var(--c-coral);
+  --color-info:var(--c-mauve);
+
+  --color-border:var(--c-line);
+  --color-border-soft:var(--c-line-soft);
+
+  /* градиенты */
+  --grad-accent:linear-gradient(135deg,#e8b0b8,#c98a93 55%,#a8596b);   /* rose-grad */
+  --grad-bg:linear-gradient(176deg,var(--c-paper),var(--c-paper-2) 76%);
+  /* акварельный фон экрана: 4 мягких размыва */
+  --watercolor:
+    radial-gradient(440px 320px at 78% 6%, rgba(217,163,163,.55) 0%, transparent 58%),
+    radial-gradient(360px 300px at 8% 26%, rgba(201,130,107,.30) 0%, transparent 56%),
+    radial-gradient(420px 360px at 88% 62%, rgba(232,200,200,.45) 0%, transparent 58%),
+    radial-gradient(460px 380px at 18% 92%, rgba(231,234,216,.40) 0%, transparent 56%);
+  /* зерно бумаги */
+  --grain:radial-gradient(rgba(125,79,90,.045) 0.5px,transparent 0.6px);
+
+  /* ---------- 3. SPACING (шаг 4px) ---------- */
+  --space-3xs:2px;
+  --space-2xs:4px;
+  --space-xs:8px;
+  --space-sm:12px;
+  --space-md:16px;
+  --space-lg:20px;
+  --space-xl:24px;
+  --space-2xl:32px;
+  --space-3xl:40px;
+  --space-4xl:56px;
+
+  /* ---------- 4. SIZING ---------- */
+  --size-2xs:16px;
+  --size-xs:18px;
+  --size-sm:21px;
+  --size-md:26px;
+  --size-lg:34px;
+  --size-touch:44px;             /* мин. тап-таргет (a11y) */
+
+  /* ---------- 5. RADII ---------- */
+  --r-none:0;
+  --r-sm:9px;
+  --r-md:12px;
+  --r-lg:14px;
+  --r-xl:18px;
+  --r-2xl:22px;
+  --r-round:999px;
+
+  /* ---------- 6. BORDER ---------- */
+  --bw-hair:.5px;
+  --bw-thin:1px;
+  --bw-md:1.5px;
+  --bw-lg:2px;
+
+  /* ---------- 7. ELEVATION / paper-shadow (светлая, тёплая) ----------
+     зин-физика: стопка листов — ребро paper-edge снизу + мягкая тёплая тень.
+     Без жёстких чёрных теней. */
+  --shadow-1:0 1px 0 var(--c-paper-edge), 0 4px 10px -6px rgba(125,79,90,.20);
+  --shadow-2:0 1px 0 var(--c-paper-edge), 0 10px 22px -14px rgba(125,79,90,.30), 0 2px 4px -2px rgba(125,79,90,.12);
+  --shadow-3:0 2px 0 var(--c-paper-edge), 0 16px 36px -20px rgba(168,89,107,.40), 0 3px 6px -3px rgba(125,79,90,.18);
+  --shadow-feat:0 14px 30px -16px rgba(168,89,107,.45), 0 2px 0 var(--c-paper-edge);
+  --shadow-glow-rose:0 0 22px -6px rgba(201,138,147,.45);
+  --shadow-btn:0 14px 30px -13px rgba(168,89,107,.55), inset 0 1px 0 rgba(255,255,255,.4);
+
+  /* ---------- 8. TYPOGRAPHY ---------- */
+  --font-serif:'Fraunces',Georgia,serif;
+  --font-sans:'Inter',system-ui,sans-serif;
+
+  --fs-caption:10px;      --lh-caption:1.4;  --ls-caption:.05em;
+  --fs-label:10px;        --lh-label:1.4;    --ls-label:.22em;
+  --fs-body-sm:11.5px;    --lh-body-sm:1.5;  --ls-body-sm:0;
+  --fs-body:13.5px;       --lh-body:1.55;    --ls-body:.01em;
+  --fs-subtitle:15px;     --lh-subtitle:1.3; --ls-subtitle:-.005em;
+  --fs-h3:20px;           --lh-h3:1.15;      --ls-h3:0;
+  --fs-h2:26px;           --lh-h2:1.1;       --ls-h2:0;
+  --fs-h1:38px;           --lh-h1:.98;       --ls-h1:-.012em;
+  --fs-hero:120px;        --lh-hero:.85;     --ls-hero:-.04em;
+  --fs-arcana:22px;       --lh-arcana:1;     --ls-arcana:0;
+
+  --fw-regular:400;
+  --fw-medium:500;
+  --fw-semibold:600;
+  --fw-bold:700;
+  --fw-heavy:800;
+
+  /* ---------- 9. MOTION ---------- */
+  --t-instant:100ms;
+  --t-quick:200ms;
+  --t-standard:320ms;
+  --t-ritual:700ms;
+  --ease-out:cubic-bezier(.22,.61,.36,1);
+  --ease-in-out:cubic-bezier(.65,.05,.36,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+
+  /* ---------- 10. Z-INDEX ---------- */
+  --z-bg:0;
+  --z-grain:1;
+  --z-decor:1;
+  --z-content:2;
+  --z-sticky:5;
+  --z-overlay:80;
+  --z-toast:90;
+
+  /* ---------- 11. SAFE AREA ---------- */
+  --inset-x:20px;
+  --inset-top:50px;
+  --inset-bottom:16px;
+  --mainbutton-h:54px;
+}
+
+/* reduce-motion (a11y §10) */
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:var(--t-instant)!important;animation-iteration-count:1!important;
+    transition-duration:var(--t-instant)!important;scroll-behavior:auto!important;}
+}

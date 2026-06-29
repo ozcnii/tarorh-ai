@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>taroth · v2 · Тема 5 «Liquid Glass»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== Тема 5 · liquid — Apple Liquid Glass, токены §6.5 ===== */
+  :root{
+    --bg-base:#080510; --bg-glow:#1d1140; --deep:#0a0616;
+    --ink:#f6eed6; --ink-dim:#bcabdf; --ink-mute:#8073a6;
+    --gold-1:#fbecbe; --gold-2:#e3bb6a; --gold-3:#b98a35;
+    --violet-1:#caa6ff; --violet-2:#8b5cf6; --violet-3:#5b2bb0;
+    --line:rgba(202,166,255,.13);
+    --glass:rgba(34,22,64,.34);
+    --gold-grad:linear-gradient(135deg,var(--gold-1),var(--gold-2) 55%,var(--gold-3));
+    --vio-grad:linear-gradient(135deg,var(--violet-1),var(--violet-3));
+    /* lit bezel — ключевой рецепт Apple, асимметрия 1:1.4 = выпуклость */
+    --bezel:
+      inset 0 0 0 1px rgba(255,255,255,.06),
+      inset 0 0 6px 0 rgba(255,255,255,.04),
+      inset 0 2px 4px -2px rgba(255,255,255,.18),
+      inset 0 -2px 4px -2px rgba(0,0,0,.25);
+    --bezel-strong:
+      inset 0 0 0 1px rgba(251,236,190,.10),
+      inset 0 0 8px 0 rgba(251,236,190,.05),
+      inset 0 2px 5px -2px rgba(251,236,190,.22),
+      inset 0 -2px 5px -2px rgba(0,0,0,.30);
+    --serif:'Cormorant Garamond',Georgia,serif;
+    --sans:'Manrope',system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#040208}
+  body{font-family:var(--sans);color:var(--ink);min-height:100vh;padding:54px 26px;
+    display:flex;gap:32px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+  .col{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .label{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#5b4f7a;font-weight:700}
+
+  /* ===== телефон ===== */
+  .phone{width:344px;height:744px;border-radius:46px;position:relative;overflow:hidden;
+    background:
+      radial-gradient(540px 360px at 74% -8%, #3a2168 0%, transparent 56%),
+      radial-gradient(440px 380px at 10% 16%, #241653 0%, transparent 55%),
+      radial-gradient(600px 500px at 50% 116%, #1a1030 0%, transparent 60%),
+      linear-gradient(176deg, var(--bg-glow), var(--bg-base) 72%);
+    border:1px solid rgba(202,166,255,.16);
+    box-shadow:0 42px 92px -30px rgba(0,0,0,.92), inset 0 1px 0 rgba(255,255,255,.05);}
+  /* дышащий nebula-drift слой */
+  .phone .nebula{position:absolute;inset:-20%;pointer-events:none;z-index:0;mix-blend-mode:screen;opacity:.55;
+    background:
+      radial-gradient(40% 30% at 30% 20%, rgba(202,166,255,.14) 0%, transparent 60%),
+      radial-gradient(35% 25% at 75% 70%, rgba(227,187,106,.12) 0%, transparent 60%),
+      radial-gradient(30% 22% at 55% 90%, rgba(139,92,246,.10) 0%, transparent 60%);
+    animation:drift 18s ease-in-out infinite alternate}
+  @keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-3%,2%) scale(1.06)}}
+  .phone::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:46px;
+    background:radial-gradient(120% 80% at 50% 0%, transparent 60%, rgba(0,0,0,.36) 100%)}
+  .stars{position:absolute;inset:0;pointer-events:none;z-index:1}
+  .stars i{position:absolute;border-radius:50%;background:#f3e6b8}
+  .notch{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:88px;height:6px;border-radius:3px;background:rgba(202,166,255,.16);z-index:9}
+  .screen{position:absolute;inset:0;padding:50px 20px 16px;display:flex;flex-direction:column;z-index:2}
+
+  /* кикер */
+  .kicker{font-size:10.5px;letter-spacing:.4em;text-transform:uppercase;color:var(--violet-1);opacity:.85;font-weight:700}
+  h1{font-family:var(--serif);font-weight:600;font-size:37px;line-height:1;letter-spacing:.005em;
+    background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 18px rgba(227,187,106,.22))}
+  h1 em{font-style:italic;font-weight:500}
+  .sub{font-size:13.5px;color:var(--ink-dim);margin-top:10px;font-weight:400;letter-spacing:.01em}
+
+  /* ============ LIQUID GLASS — настоящий материал ============ */
+  /* layer 0: frost + рефракция (Chromium), layer 1: tint, layer 2: lit bezel, layer 3: content */
+  .lg{
+    position:relative;
+    background:var(--glass);
+    border:1px solid var(--line);
+    border-radius:22px;
+    box-shadow:var(--bezel), 0 20px 50px -28px rgba(0,0,0,.7);
+    overflow:hidden;
+  }
+  /* настоящая рефракция — только Chromium (@supports gate) */
+  @supports (backdrop-filter: url(#lg-refract)){
+    .lg{backdrop-filter:blur(3px) saturate(160%) brightness(1.06) url(#lg-refract);
+        -webkit-backdrop-filter:blur(3px) saturate(160%) brightness(1.06)}
+  }
+  /* fallback: все остальные — blur без рефракции */
+  @supports not (backdrop-filter: url(#lg-refract)){
+    .lg{backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+  }
+  /* layer 1: tint-вуаль поверх (заметнее на чёрном) */
+  .lg::before{content:'';position:absolute;inset:0;border-radius:22px;pointer-events:none;
+    background:linear-gradient(150deg,rgba(251,236,190,.05),rgba(139,92,246,.03));z-index:1}
+  /* layer 2: верхний sheen-блик (дирекционный) */
+  .lg::after{content:'';position:absolute;inset:0;border-radius:22px;pointer-events:none;z-index:2;
+    background:linear-gradient(165deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.02) 22%,transparent 45%)}
+
+  /* варианты толщины (Apple: крупные = глубже) */
+  .lg.thick{box-shadow:var(--bezel-strong), 0 26px 60px -30px rgba(0,0,0,.8), 0 0 30px -12px rgba(227,187,106,.18)}
+  .lg.thin{border-radius:18px;box-shadow:var(--bezel), 0 14px 36px -26px rgba(0,0,0,.7)}
+
+  /* featured — золотое стекло с куполом-лупой */
+  .lg.feat{border:1.5px solid rgba(227,187,106,.55);
+    box-shadow:var(--bezel-strong), 0 22px 50px -24px rgba(227,187,106,.45), 0 0 36px -10px rgba(227,187,106,.3)}
+  .lg.feat::after{background:linear-gradient(165deg,rgba(251,236,190,.22) 0%,rgba(251,236,190,.04) 26%,transparent 50%)}
+
+  /* иконки — тонкие линии + свечение */
+  svg.ic{stroke:var(--gold-2);stroke-width:1.4;fill:none;flex:none;stroke-linecap:round;stroke-linejoin:round}
+  svg.ic-v{stroke:var(--violet-1)}
+
+  /* ===== ЭКРАН 1 — меню ===== */
+  .menu{display:flex;flex-direction:column;gap:11px;margin-top:22px}
+  .item{display:flex;align-items:center;gap:14px;padding:15px;border-radius:20px;position:relative;z-index:3}
+  .item .icw{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;
+    background:linear-gradient(150deg,rgba(139,92,246,.18),rgba(91,43,176,.05));border:1px solid rgba(139,92,246,.2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+  .item .icw svg{width:22px;height:22px}
+  .item .t{font-weight:600;font-size:15.5px;color:var(--ink);letter-spacing:.005em}
+  .item .d{font-size:11.5px;color:var(--ink-mute);margin-top:2px;font-weight:500}
+  .item .go{margin-left:auto;color:#4f4470;font-size:20px;font-family:var(--serif)}
+  .item.feat .icw{background:linear-gradient(150deg,rgba(251,236,190,.24),rgba(227,187,106,.1));border-color:rgba(227,187,106,.45)}
+  .item.feat .icw svg{stroke:var(--gold-1);filter:drop-shadow(0 0 5px rgba(251,236,190,.6))}
+  .item.feat .t{color:var(--gold-1)}
+
+  .tabbar{margin-top:auto;display:flex;justify-content:space-around;padding:15px 6px 4px;position:relative}
+  .tabbar::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:var(--line)}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:var(--ink-mute);font-weight:600;letter-spacing:.02em}
+  .tab svg{width:21px;height:21px;stroke:var(--ink-mute)}
+  .tab.on{color:var(--gold-2)} .tab.on svg{stroke:var(--gold-2);filter:drop-shadow(0 0 6px rgba(227,187,106,.6))}
+
+  /* поля */
+  .flabel{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-mute);font-weight:700;margin:20px 4px 9px}
+  .field{display:flex;align-items:center;gap:11px;padding:16px;border-radius:18px;position:relative;z-index:3}
+  .field svg{width:18px;height:18px}
+  .field .v{font-size:16.5px;color:var(--ink);font-weight:600;letter-spacing:.06em}
+  .field .v.ghost{color:#5b4f7a;font-weight:500}
+  .field.active{border:1.5px solid rgba(227,187,106,.6);
+    box-shadow:var(--bezel-strong),0 0 0 4px rgba(227,187,106,.08),0 0 28px -8px rgba(227,187,106,.35)}
+
+  /* календарь стекло */
+  .cal{margin-top:13px;padding:15px;position:relative;z-index:3}
+  .cal .mo{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--gold-1);margin-bottom:10px;text-align:center;font-style:italic;letter-spacing:.03em}
+  .dow,.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;position:relative;z-index:3}
+  .dow span{font-size:10px;color:var(--ink-mute);padding:3px 0;font-weight:700;letter-spacing:.04em}
+  .wk span{font-size:13.5px;color:var(--ink-dim);padding:8px 0;border-radius:10px;font-weight:500}
+  .wk .sel{background:var(--gold-grad);color:#231806;font-weight:800;
+    box-shadow:0 6px 16px -6px rgba(227,187,106,.7),0 0 20px -4px rgba(227,187,106,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+  .wk .mut{color:#473c66}
+
+  /* кнопки */
+  .btn{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:9px;padding:17px;border-radius:20px;
+    font-family:var(--sans);font-weight:700;font-size:15.5px;letter-spacing:.01em;background:var(--gold-grad);color:#251a06;
+    position:relative;overflow:hidden;z-index:3;
+    box-shadow:0 18px 38px -14px rgba(227,187,106,.65),0 0 30px -8px rgba(227,187,106,.5),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px -2px rgba(0,0,0,.2)}
+  .btn::before{content:'';position:absolute;top:0;left:-40%;width:40%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);animation:sheen 4.5s ease-in-out infinite}
+  @keyframes sheen{0%,60%{left:-40%}80%,100%{left:120%}}
+  .btn svg{stroke:#251a06;width:18px;height:18px;position:relative;z-index:2}
+  .hint{text-align:center;font-size:11px;color:var(--ink-mute);margin-top:12px;letter-spacing:.01em;font-weight:500}
+
+  /* результат */
+  .res-head{text-align:center;margin-top:2px;position:relative;z-index:3}
+  .res-head .nm{font-family:var(--serif);font-size:23px;font-weight:600;margin-top:4px;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
+  /* купол-лупа на матрице — преломляет фон */
+  .star-wrap{display:grid;place-items:center;margin:10px 0 14px;position:relative}
+  .dome{position:absolute;width:215px;height:215px;border-radius:50%;
+    background:radial-gradient(circle,rgba(227,187,106,.20),rgba(139,92,246,.08) 48%,transparent 70%);
+    box-shadow:inset 0 0 0 1px rgba(251,236,190,.18),inset 0 4px 12px -4px rgba(251,236,190,.2),inset 0 -4px 12px -4px rgba(0,0,0,.3)}
+  .star-wrap svg.matrix{position:relative;z-index:2;filter:drop-shadow(0 0 16px rgba(227,187,106,.3))}
+  .modules{display:flex;flex-direction:column;gap:9px;position:relative;z-index:3}
+  .mod{padding:14px 15px;border-radius:20px;position:relative}
+  .mod .top{display:flex;align-items:center;gap:10px;position:relative;z-index:3}
+  .mod .top svg{width:18px;height:18px}
+  .mod .ttl{font-weight:700;font-size:14px;color:var(--ink);letter-spacing:.01em}
+  .mod .arc{margin-left:auto;font-family:var(--serif);font-size:22px;font-weight:700;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
+  .mod .txt{font-size:12px;color:var(--ink-dim);line-height:1.55;margin-top:8px;position:relative;z-index:3}
+  .mod .more{font-size:11px;color:var(--violet-1);font-weight:700;margin-top:8px;display:inline-flex;align-items:center;gap:5px;letter-spacing:.02em;position:relative;z-index:3}
+  .mod .more svg{width:13px;height:13px}
+  .actions{margin-top:14px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:3}
+  .row{display:flex;gap:10px}
+  .gbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:18px;
+    font-weight:600;font-size:13px;color:var(--ink-dim);letter-spacing:.01em;position:relative}
+  .gbtn svg{width:17px;height:17px;position:relative;z-index:3}
+  .gbtn.v svg{stroke:var(--violet-1);filter:drop-shadow(0 0 5px rgba(202,166,255,.5))} .gbtn.v{color:var(--violet-1)}
+  .gbtn.g svg{stroke:var(--gold-2);filter:drop-shadow(0 0 5px rgba(227,187,106,.5))} .gbtn.g{color:var(--gold-2)}
+
+  /* paywall */
+  .close{font-size:19px;color:var(--ink-mute);align-self:flex-start;line-height:1;position:relative;z-index:3}
+  .tiers{display:flex;flex-direction:column;gap:11px;margin-top:18px;position:relative;z-index:3}
+  .tier{padding:16px;border-radius:21px;position:relative}
+  .tier .h{display:flex;align-items:baseline;justify-content:space-between;position:relative;z-index:3}
+  .tier .nm{font-family:var(--serif);font-size:23px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+  .tier .pr{font-weight:800;font-size:16px;color:var(--gold-2)}
+  .tier .pr s{color:var(--ink-mute);font-size:11px;font-weight:500}
+  .tier .ds{font-size:11.5px;color:var(--ink-mute);margin-top:6px;line-height:1.5;font-weight:500;position:relative;z-index:3}
+  .tier.best .nm{color:var(--gold-1);font-style:italic}
+  .tier.best .pr{color:var(--gold-1)}
+  .badge{position:absolute;top:-11px;right:16px;font-size:9.5px;letter-spacing:.12em;font-weight:800;text-transform:uppercase;
+    padding:5px 12px;border-radius:20px;background:var(--gold-grad);color:#251a06;z-index:5;
+    box-shadow:0 8px 18px -6px rgba(227,187,106,.7),inset 0 1px 0 rgba(255,255,255,.5)}
+  .feats{margin-top:18px;display:flex;flex-direction:column;gap:11px;position:relative;z-index:3}
+  .fli{display:flex;align-items:center;gap:11px;font-size:12.5px;color:var(--ink-dim);font-weight:500}
+  .fli .chk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;
+    background:linear-gradient(150deg,rgba(227,187,106,.22),rgba(227,187,106,.05));border:1px solid rgba(227,187,106,.3);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 14px -4px rgba(227,187,106,.45)}
+  .fli .chk svg{width:13px;height:13px;stroke:var(--gold-1);stroke-width:2.2}
+
+  /* reduce-motion — уважение к доступности (ядро §5) */
+  @media (prefers-reduced-motion: reduce){
+    .nebula{animation:none}
+    .btn::before{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SVG-фильтр настоящей рефракции (Chromium) ============ -->
+<svg width="0" height="0" style="position:absolute;pointer-events:none"><defs>
+  <filter id="lg-refract" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.012" numOctaves="2" seed="7" result="noise"/>
+    <feGaussianBlur in="noise" stdDeviation="1.5" result="blurred"/>
+    <feDisplacementMap in="SourceGraphic" in2="blurred" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <!-- хроматическая аберрация для купола-лупы -->
+  <filter id="chroma" x="-20%" y="-20%" width="140%" height="140%">
+    <feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" in="SourceGraphic" result="r"/>
+    <feOffset in="r" dx="-1.5" dy="0" result="rr"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" in="SourceGraphic" result="g"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" in="SourceGraphic" result="b"/>
+    <feOffset in="b" dx="1.5" dy="0" result="bb"/>
+    <feBlend in="rr" in2="g" mode="screen" result="rg"/>
+    <feBlend in="rg" in2="bb" mode="screen"/>
+  </filter>
+</defs></svg>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 9.3l-4 4 1 5.7L12 16l-5 3 1-5.7-4-4 5.6-.7z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.6C12 20.6 3.2 14.7 3.2 9 3.2 6.1 5.3 4.2 7.7 4.2c1.9 0 3.4 1.1 4.3 2.6.9-1.5 2.4-2.6 4.3-2.6 2.4 0 4.5 1.9 4.5 4.8 0 5.7-8.8 11.6-8.8 11.6z"/></symbol>
+  <symbol id="i-child" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.4"/><path d="M12 8.4V15M8 11h8M9 20l3-5 3 5"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 012-2h3a2 2 0 012 2v1.5M3 12.5h18"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0113 0"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.4"/><circle cx="17" cy="6" r="2.4"/><circle cx="17" cy="18" r="2.4"/><path d="M8.2 11l6.6-3.8M8.2 13l6.6 3.8"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.5L7 20z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6zM18.5 14.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+</defs></svg>
+
+<!-- ============ ЭКРАН 1 · МЕНЮ ============ -->
+<div class="col"><div class="label">01 · меню</div>
+  <div class="phone">
+    <div class="nebula"></div>
+    <div class="stars" id="s1"></div>
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="kicker">Матрица&nbsp;Судьбы</div>
+      <h1 style="margin-top:12px">Доброе&nbsp;утро,<br>Катя</h1>
+      <div class="sub">С чего начнём это утро?</div>
+
+      <div class="menu">
+        <div class="item lg feat">
+          <div class="icw"><svg class="ic"><use href="#i-sparkle"/></svg></div>
+          <div><div class="t">Личный расчёт</div><div class="d">твоя матрица по дате рождения</div></div>
+          <div class="go">›</div>
+        </div>
+        <div class="item lg thin">
+          <div class="icw"><svg class="ic ic-v"><use href="#i-heart"/></svg></div>
+          <div><div class="t">Совместимость</div><div class="d">вы и важный человек</div></div>
+          <div class="go">›</div>
+        </div>
+        <div class="item lg thin">
+          <div class="icw"><svg class="ic ic-v"><use href="#i-child"/></svg></div>
+          <div><div class="t">Ребёнок</div><div class="d">таланты и предназначение</div></div>
+          <div class="go">›</div>
+        </div>
+        <div class="item lg thin">
+          <div class="icw"><svg class="ic ic-v"><use href="#i-briefcase"/></svg></div>
+          <div><div class="t">Бизнес</div><div class="d">по дате основания</div></div>
+          <div class="go">›</div>
+        </div>
+        <div class="item lg thin">
+          <div class="icw"><svg class="ic ic-v"><use href="#i-grid"/></svg></div>
+          <div><div class="t">Мои матрицы</div><div class="d">сохранённые расчёты</div></div>
+          <div class="go">›</div>
+        </div>
+      </div>
+
+      <div class="tabbar">
+        <div class="tab on"><svg class="ic"><use href="#i-home"/></svg>Дом</div>
+        <div class="tab"><svg class="ic"><use href="#i-chart"/></svg>Прогноз</div>
+        <div class="tab"><svg class="ic"><use href="#i-user"/></svg>Профиль</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ЭКРАН 2 · ВВОД ============ -->
+<div class="col"><div class="label">02 · ввод</div>
+  <div class="phone">
+    <div class="nebula"></div>
+    <div class="stars" id="s2"></div>
+    <div class="notch"></div>
+    <div class="screen">
+      <svg class="ic" style="width:26px;height:26px;stroke:var(--ink-dim)"><use href="#i-back"/></svg>
+      <h1 style="margin-top:28px">А&nbsp;когда&nbsp;ты<br>родилась?</h1>
+      <div class="sub">Это останется только между нами</div>
+
+      <div class="flabel">Имя · по желанию</div>
+      <div class="field lg thin"><svg class="ic"><use href="#i-user"/></svg><div class="v">Катя</div></div>
+
+      <div class="flabel">Дата рождения</div>
+      <div class="field lg active"><svg class="ic"><use href="#i-cal"/></svg><div class="v">21 · 03 · 1995</div></div>
+
+      <div class="cal lg">
+        <div class="mo">март, 1995</div>
+        <div class="dow"><span>пн</span><span>вт</span><span>ср</span><span>чт</span><span>пт</span><span>сб</span><span>вс</span></div>
+        <div class="wk"><span class="mut">28</span><span class="mut">29</span><span class="mut">30</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+        <div class="wk"><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span></div>
+        <div class="wk"><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span></div>
+        <div class="wk"><span>19</span><span>20</span><span class="sel">21</span><span>22</span><span>23</span><span>24</span><span>25</span></div>
+      </div>
+
+      <div class="btn"><svg class="ic"><use href="#i-sparkle"/></svg>Рассчитать матрицу</div>
+      <div class="hint">пара секунд · без регистрации</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ЭКРАН 3 · РЕЗУЛЬТАТ ============ -->
+<div class="col"><div class="label">03 · результат</div>
+  <div class="phone">
+    <div class="nebula"></div>
+    <div class="stars" id="s3"></div>
+    <div class="notch"></div>
+    <div class="screen" style="padding-top:46px">
+      <div class="res-head"><div class="kicker" style="justify-content:center">Твоя&nbsp;матрица</div>
+        <div class="nm">Катя · 21.03.1995</div></div>
+
+      <div class="star-wrap">
+        <div class="dome"></div>
+        <svg class="matrix" width="200" height="200" viewBox="-100 -100 200 200">
+          <defs>
+            <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbecbe"/><stop offset="1" stop-color="#b98a35"/></linearGradient>
+            <linearGradient id="vv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#caa6ff"/><stop offset="1" stop-color="#5b2bb0"/></linearGradient>
+            <filter id="sg" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <circle r="94" fill="none" stroke="rgba(227,187,106,.22)" stroke-width="1"/>
+          <circle r="94" fill="none" stroke="rgba(227,187,106,.5)" stroke-dasharray="1.5 8" stroke-width="1.2"/>
+          <g stroke="rgba(227,187,106,.16)"><line x1="-90" y1="0" x2="90" y2="0"/><line x1="0" y1="-90" x2="0" y2="90"/></g>
+          <g stroke="rgba(139,92,246,.18)"><line x1="-63" y1="-63" x2="63" y2="63"/><line x1="63" y1="-63" x2="-63" y2="63"/></g>
+          <polygon points="-90,0 0,-90 90,0 0,90" fill="none" stroke="url(#gg)" stroke-width="2.4" filter="url(#sg)"/>
+          <polygon points="-63,-63 63,-63 63,63 -63,63" fill="none" stroke="url(#vv)" stroke-width="1.8"/>
+          <g font-family="Cormorant Garamond, serif" font-weight="700" text-anchor="middle">
+            <circle cx="-63" cy="-63" r="13" fill="#1a1138" stroke="#8b5cf6" stroke-width="1.3"/><text x="-63" y="-58" font-size="13" fill="#caa6ff">6</text>
+            <circle cx="63" cy="-63" r="13" fill="#1a1138" stroke="#8b5cf6" stroke-width="1.3"/><text x="63" y="-58" font-size="13" fill="#caa6ff">9</text>
+            <circle cx="63" cy="63" r="13" fill="#1a1138" stroke="#8b5cf6" stroke-width="1.3"/><text x="63" y="68" font-size="13" fill="#caa6ff">9</text>
+            <circle cx="-63" cy="63" r="13" fill="#1a1138" stroke="#8b5cf6" stroke-width="1.3"/><text x="-63" y="68" font-size="13" fill="#caa6ff">6</text>
+            <circle cx="-90" cy="0" r="18" fill="#241338" stroke="url(#gg)" stroke-width="1.8" filter="url(#sg)"/><text x="-90" y="6" font-size="18" fill="#fbecbe">21</text>
+            <circle cx="0" cy="-90" r="18" fill="#241338" stroke="url(#gg)" stroke-width="1.8" filter="url(#sg)"/><text x="0" y="-84" font-size="18" fill="#fbecbe">3</text>
+            <circle cx="90" cy="0" r="18" fill="#241338" stroke="url(#gg)" stroke-width="1.8" filter="url(#sg)"/><text x="90" y="6" font-size="18" fill="#fbecbe">6</text>
+            <circle cx="0" cy="90" r="18" fill="#241338" stroke="url(#gg)" stroke-width="1.8" filter="url(#sg)"/><text x="0" y="96" font-size="18" fill="#fbecbe">3</text>
+            <!-- центральный аркан-купол с хроматической аберрацией -->
+            <circle r="27" fill="#2c1850" stroke="url(#gg)" stroke-width="2.8" filter="url(#sg)"/>
+            <circle r="22" fill="none" stroke="rgba(202,166,255,.5)" stroke-width=".5"/>
+            <text y="9" font-size="27" fill="#fbecbe" font-style="italic" filter="url(#chroma)">6</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="modules">
+        <div class="mod lg thick feat">
+          <div class="top"><svg class="ic"><use href="#i-star"/></svg><span class="ttl">Личность</span><span class="arc">21</span></div>
+          <div class="txt">Ты <em style="font-style:italic;color:var(--gold-1)">человек-итог</em>: в тебе зрелость и масштаб, которые чувствуются сразу. Тебе тесно в малом — твои мечты рано или поздно становятся большими.</div>
+          <span class="more">читать полностью <svg class="ic ic-v"><use href="#i-arrow"/></svg></span>
+        </div>
+        <div class="mod lg thin">
+          <div class="top"><svg class="ic"><use href="#i-heart"/></svg><span class="ttl">Точка Миссии</span><span class="arc">6</span></div>
+          <div class="txt">Любовь и осознанный выбор сердцем — твоя главная тема…</div>
+        </div>
+        <div class="mod lg thin">
+          <div class="top"><svg class="ic"><use href="#i-briefcase"/></svg><span class="ttl">Деньги</span><span class="arc">12</span></div>
+          <div class="txt">Доход приходит через нестандартность…</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="btn" style="margin-top:0"><svg class="ic"><use href="#i-share"/></svg>Поделиться в Stories</div>
+        <div class="row">
+          <div class="gbtn lg thin g"><svg class="ic"><use href="#i-bookmark"/></svg>Сохранить</div>
+          <div class="gbtn lg thin v"><svg class="ic"><use href="#i-sparkle"/></svg>Спросить эксперта</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ЭКРАН 4 · PAYWALL ============ -->
+<div class="col"><div class="label">04 · подписка</div>
+  <div class="phone">
+    <div class="nebula"></div>
+    <div class="stars" id="s4"></div>
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="close">✕</div>
+      <div style="text-align:center;margin-top:8px;position:relative;z-index:3">
+        <div class="kicker">Premium-доступ</div>
+        <h1 style="font-size:32px;margin-top:10px">Открой&nbsp;глубину</h1>
+        <div class="sub">Полный разбор, ИИ-эксперт и личное пространство</div>
+      </div>
+      <div class="tiers">
+        <div class="tier lg thin">
+          <div class="h"><span class="nm">Light</span><span class="pr">299&nbsp;₽ <s>/мес</s></span></div>
+          <div class="ds">полный разбор · 3 совместимости/мес · аркан дня · 20 матриц</div>
+        </div>
+        <div class="tier lg thick feat best">
+          <div class="badge">выбор большинства</div>
+          <div class="h"><span class="nm">Pro</span><span class="pr">699&nbsp;₽ <s>/мес</s></span></div>
+          <div class="ds">всё из Light · ИИ-чат с экспертом · безлимит разборов · прогноз на год</div>
+        </div>
+        <div class="tier lg thin">
+          <div class="h"><span class="nm">Premium</span><span class="pr">1990&nbsp;₽ <s>/мес</s></span></div>
+          <div class="ds">всё из Pro · ежемесячный PDF · закрытый канал · ИИ-дневник</div>
+        </div>
+      </div>
+      <div class="feats">
+        <div class="fli"><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span>Развёрнутые разборы всех позиций</div>
+        <div class="fli"><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span>ИИ-эксперт отвечает по твоей матрице</div>
+        <div class="fli"><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span>Сохранение матриц своих и близких</div>
+      </div>
+      <div class="btn">Оформить Pro · 699 ₽</div>
+      <div class="hint">оплата через Telegram Stars · отмена в любой момент</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // тонкое звёздное поле
+  for(const id of ['s1','s2','s3','s4']){
+    const h=document.getElementById(id); if(!h) continue;
+    for(let i=0;i<18;i++){
+      const s=document.createElement('i');
+      const sz=(0.6+Math.random()*1.4).toFixed(1);
+      s.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;opacity:${(0.1+Math.random()*0.4).toFixed(2)};box-shadow:0 0 ${(2+Math.random()*4).toFixed(0)}px #f3e6b8`;
+      h.appendChild(s);
+    }
+  }
+</script>
+</body>
+</html>

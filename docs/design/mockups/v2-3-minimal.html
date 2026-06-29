@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>taroth · v2 · Тема 3 «Криптический минимализм»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  /* ===== Тема 3 · minimal — токены из design-system-v2.md §6.3 ===== */
+  :root{
+    --bg-base:#0b0b0d; --bg-glow:#161618; --night:#070708;
+    --ink:#f5f5f0; --ink-dim:#8a8a90; --ink-mute:#5a5a62; --graphite:#2a2a2e;
+    --accent:#e8e8e8;
+    --gold:#c8a24a;            /* редкое, только арканы-числа */
+    --rule:rgba(245,245,240,.10);
+    --rule-soft:rgba(245,245,240,.05);
+    --serif:'Spectral',Georgia,serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#050506}
+  body{font-family:var(--serif);color:var(--ink);min-height:100vh;padding:54px 26px;
+    display:flex;gap:32px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+  .col{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .label{font-family:var(--serif);font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;color:#3a3a40;font-weight:500}
+
+  /* ===== телефон ===== */
+  .phone{width:344px;height:744px;border-radius:6px;position:relative;overflow:hidden;
+    background:linear-gradient(180deg, var(--bg-base) 0%, var(--night) 100%);
+    border:1px solid rgba(245,245,240,.07);
+    box-shadow:0 42px 92px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.03);}
+  /* ambient glow почти отсутствует */
+  .phone::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:6px;
+    background:radial-gradient(140% 90% at 50% 0%, rgba(255,255,255,.015) 0%, transparent 50%)}
+  .notch{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:80px;height:5px;border-radius:2px;background:rgba(245,245,240,.06);z-index:9}
+  .screen{position:absolute;inset:0;padding:46px 26px 16px;display:flex;flex-direction:column;z-index:2}
+
+  /* кикер — обычный текст, uppercase, без декора */
+  .kicker{font-size:10.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--ink-dim);font-weight:500}
+
+  h1{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
+  h1 em{font-style:italic;font-weight:300;color:var(--ink)}
+  .sub{font-size:13px;color:var(--ink-mute);margin-top:12px;font-weight:300;line-height:1.5}
+
+  /* тонкие линии-разделители — главный «декор» */
+  .rule{height:1px;background:var(--rule);margin:18px 0}
+  .rule-soft{height:1px;background:var(--rule-soft)}
+
+  /* иконок по умолчанию нет — текст и цифры; где надо — 1px line */
+  svg.ic{stroke:var(--ink-dim);stroke-width:1;fill:none;flex:none;stroke-linecap:round;stroke-linejoin:round}
+  svg.ic-g{stroke:var(--gold)}
+
+  /* ===== ЭКРАН 1 — меню ===== */
+  .greet{margin-top:0}
+  .menu{display:flex;flex-direction:column;margin-top:6px}
+  .item{display:flex;align-items:baseline;gap:14px;padding:19px 0;border-top:1px solid var(--rule);position:relative;cursor:pointer}
+  .item:last-child{border-bottom:1px solid var(--rule)}
+  .item .num{font-family:var(--serif);font-size:13px;color:var(--ink-mute);font-weight:400;width:20px;flex:none;font-variant-numeric:tabular-nums}
+  .item .t{font-family:var(--serif);font-weight:400;font-size:20px;color:var(--ink);letter-spacing:-.005em;line-height:1.2}
+  .item .d{font-size:12px;color:var(--ink-mute);margin-top:3px;font-weight:300;font-style:italic}
+  .item .go{margin-left:auto;color:var(--ink-mute);font-size:18px;align-self:center}
+  /* featured — не заливка, а усиление веса + тонкий отступ слева золотой чертой */
+  .item.feat .t{font-style:italic}
+  .item.feat::before{content:'';position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:2px;height:34px;background:var(--gold)}
+  .item.feat .num{color:var(--gold)}
+  .item.feat .tag{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-top:5px;display:block}
+
+  .tabbar{margin-top:auto;display:flex;justify-content:space-between;padding:16px 0 0;border-top:1px solid var(--rule)}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:9.5px;color:var(--ink-mute);letter-spacing:.2em;text-transform:uppercase;font-weight:500}
+  .tab svg{width:18px;height:18px;stroke:var(--ink-mute)}
+  .tab.on{color:var(--ink)} .tab.on svg{stroke:var(--ink)}
+
+  /* поля */
+  .flabel{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-mute);font-weight:500;margin:24px 0 10px}
+  .field{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--rule);position:relative}
+  .field svg{width:17px;height:17px}
+  .field .v{font-family:var(--serif);font-size:19px;color:var(--ink);font-weight:400;letter-spacing:.04em}
+  .field .v.ghost{color:var(--ink-mute);font-style:italic;font-weight:300}
+  .field.active{border-bottom-color:var(--ink)}
+  .field.active::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--ink)}
+
+  /* календарь минимал — сетка без рамок */
+  .cal{margin-top:20px}
+  .cal .mo{font-family:var(--serif);font-size:14px;font-weight:400;color:var(--ink);margin-bottom:14px;text-align:center;letter-spacing:.08em;text-transform:uppercase}
+  .dow,.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  .dow span{font-size:9px;color:var(--ink-mute);padding:3px 0;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+  .wk span{font-family:var(--serif);font-size:14px;color:var(--ink-dim);padding:8px 0;font-weight:400;font-variant-numeric:tabular-nums}
+  .wk .sel{color:var(--gold);font-weight:600;position:relative}
+  .wk .sel::after{content:'';position:absolute;left:50%;bottom:1px;transform:translateX(-50%);width:18px;height:1px;background:var(--gold)}
+  .wk .mut{color:#3a3a40}
+
+  /* кнопки — острые, без декора */
+  .btn{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:9px;padding:16px;border:1px solid var(--ink);
+    font-family:var(--serif);font-weight:400;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);
+    background:transparent;position:relative}
+  .btn.filled{background:var(--ink);color:var(--night);border-color:var(--ink)}
+  .btn svg{stroke:currentColor;width:16px;height:16px}
+  .hint{text-align:center;font-size:10.5px;color:var(--ink-mute);margin-top:12px;font-weight:300;font-style:italic;letter-spacing:.02em}
+
+  /* результат — типографика-герой */
+  .res-head{text-align:center;margin-top:2px}
+  .res-head .nm{font-family:var(--serif);font-size:13px;font-weight:400;margin-top:8px;color:var(--ink-dim);letter-spacing:.12em;text-transform:uppercase}
+  /* крупный центральный аркан как типографический герой */
+  .arc-hero{text-align:center;margin:18px 0 14px}
+  .arc-hero .big{font-family:var(--serif);font-size:120px;font-weight:300;line-height:.9;color:var(--gold);letter-spacing:-.04em;font-style:italic}
+  .arc-hero .cap{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--ink-mute);margin-top:6px;font-weight:500}
+  /* малая матрица-звезда — тонкая, тихая, 1px линии */
+  .mini-matrix{display:grid;place-items:center;margin:-6px 0 10px;opacity:.6}
+  .modules{display:flex;flex-direction:column}
+  .mod{padding:17px 0;border-top:1px solid var(--rule);position:relative}
+  .mod:last-of-type{border-bottom:1px solid var(--rule)}
+  .mod .top{display:flex;align-items:baseline;gap:12px}
+  .mod .ttl{font-family:var(--serif);font-weight:400;font-size:16px;color:var(--ink);letter-spacing:.02em}
+  .mod .arc{margin-left:auto;font-family:var(--serif);font-size:24px;font-weight:300;color:var(--gold);font-style:italic;line-height:1}
+  .mod .txt{font-size:13px;color:var(--ink-dim);line-height:1.6;margin-top:8px;font-weight:300}
+  .mod .more{font-size:10.5px;color:var(--ink-mute);margin-top:9px;display:inline-flex;align-items:center;gap:6px;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+  .mod .more svg{width:11px;height:11px}
+  .actions{margin-top:16px;display:flex;flex-direction:column;gap:0}
+  .row{display:flex;gap:0;border:1px solid var(--rule)}
+  .gbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;
+    font-family:var(--serif);font-weight:400;font-size:12px;color:var(--ink-dim);letter-spacing:.16em;text-transform:uppercase;background:transparent;border:none}
+  .gbtn + .gbtn{border-left:1px solid var(--rule)}
+  .gbtn svg{width:14px;height:14px}
+
+  /* paywall */
+  .close{font-size:24px;color:var(--ink-mute);align-self:flex-start;line-height:1;font-weight:300;font-family:var(--serif)}
+  .tiers{display:flex;flex-direction:column;margin-top:12px}
+  .tier{padding:19px 0;border-top:1px solid var(--rule);position:relative}
+  .tier:last-child{border-bottom:1px solid var(--rule)}
+  .tier .h{display:flex;align-items:baseline;justify-content:space-between}
+  .tier .nm{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--ink);letter-spacing:.005em}
+  .tier .pr{font-family:var(--serif);font-weight:400;font-size:18px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+  .tier .pr s{color:var(--ink-mute);font-size:11px;font-weight:300}
+  .tier .ds{font-size:12px;color:var(--ink-mute);margin-top:6px;line-height:1.55;font-weight:300;font-style:italic}
+  .tier.best .nm{font-style:italic}
+  .tier.best::before{content:'';position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:2px;height:50px;background:var(--gold)}
+  .tier.best .nm,.tier.best .pr{color:var(--gold)}
+  .badge{position:absolute;top:19px;right:0;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:500}
+  .feats{margin-top:20px;display:flex;flex-direction:column;gap:0}
+  .fli{display:flex;align-items:baseline;gap:12px;font-size:12.5px;color:var(--ink-dim);font-weight:300;padding:10px 0;border-bottom:1px solid var(--rule-soft)}
+  .fli .n{font-family:var(--serif);color:var(--ink-mute);font-size:11px;width:16px;flex:none;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0113 0"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="0"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="17" cy="18" r="2"/><path d="M8 11l7-4M8 13l7 4"/></symbol>
+</defs></svg>
+
+<!-- ============ ЭКРАН 1 · МЕНЮ ============ -->
+<div class="col"><div class="label">01 · меню</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="greet">
+        <div class="kicker">матрица судьбы</div>
+        <h1 style="margin-top:14px">Доброе утро,<br><em>Катя.</em></h1>
+      </div>
+      <div class="rule" style="margin:22px 0 0"></div>
+      <div class="menu">
+        <div class="item feat">
+          <span class="num">01</span>
+          <div><div class="t">Личный расчёт</div><div class="d">твоя матрица по дате рождения</div><span class="tag">сегодня</span></div>
+          <span class="go">→</span>
+        </div>
+        <div class="item">
+          <span class="num">02</span>
+          <div><div class="t">Совместимость</div><div class="d">вы и важный человек</div></div>
+          <span class="go">→</span>
+        </div>
+        <div class="item">
+          <span class="num">03</span>
+          <div><div class="t">Ребёнок</div><div class="d">таланты и предназначение</div></div>
+          <span class="go">→</span>
+        </div>
+        <div class="item">
+          <span class="num">04</span>
+          <div><div class="t">Бизнес</div><div class="d">по дате основания</div></div>
+          <span class="go">→</span>
+        </div>
+        <div class="item">
+          <span class="num">05</span>
+          <div><div class="t">Мои матрицы</div><div class="d">сохранённые расчёты</div></div>
+          <span class="go">→</span>
+        </div>
+      </div>
+
+      <div class="tabbar">
+        <div class="tab on"><svg class="ic"><use href="#i-home"/></svg>Дом</div>
+        <div class="tab"><svg class="ic"><use href="#i-chart"/></svg>Прогноз</div>
+        <div class="tab"><svg class="ic"><use href="#i-user"/></svg>Профиль</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ЭКРАН 2 · ВВОД ============ -->
+<div class="col"><div class="label">02 · ввод</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+      <svg class="ic" style="width:22px;height:22px;margin-bottom:22px"><use href="#i-back"/></svg>
+      <h1>А&nbsp;когда&nbsp;ты<br><em>родилась?</em></h1>
+      <div class="sub">Это останется между нами.</div>
+
+      <div class="flabel">Имя</div>
+      <div class="field"><div class="v">Катя</div></div>
+
+      <div class="flabel">Дата рождения</div>
+      <div class="field active"><svg class="ic"><use href="#i-cal"/></svg><div class="v">21 · 03 · 1995</div></div>
+
+      <div class="cal">
+        <div class="mo">март, 1995</div>
+        <div class="dow"><span>пн</span><span>вт</span><span>ср</span><span>чт</span><span>пт</span><span>сб</span><span>вс</span></div>
+        <div class="rule-soft" style="margin:6px 0 4px"></div>
+        <div class="wk"><span class="mut">28</span><span class="mut">29</span><span class="mut">30</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+        <div class="wk"><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span></div>
+        <div class="wk"><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span></div>
+        <div class="wk"><span>19</span><span>20</span><span class="sel">21</span><span>22</span><span>23</span><span>24</span><span>25</span></div>
+      </div>
+
+      <div class="btn filled"><svg class="ic"><use href="#i-arrow"/></svg>Рассчитать</div>
+      <div class="hint">пара секунд · без регистрации</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ЭКРАН 3 · РЕЗУЛЬТАТ ============ -->
+<div class="col"><div class="label">03 · результат</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen" style="padding-top:42px">
+      <div class="res-head">
+        <div class="kicker">твоя матрица</div>
+        <div class="nm">Катя · 21 · 03 · 1995</div>
+      </div>
+
+      <!-- крупный центральный аркан-герой -->
+      <div class="arc-hero">
+        <div class="big">21</div>
+        <div class="cap">личность</div>
+      </div>
+
+      <!-- тихая матрица-звезда, 1px -->
+      <div class="mini-matrix">
+        <svg width="110" height="110" viewBox="-100 -100 200 200">
+          <circle r="94" fill="none" stroke="rgba(245,245,240,.12)" stroke-width="1"/>
+          <circle r="94" fill="none" stroke="rgba(245,245,240,.25)" stroke-dasharray="1.5 8" stroke-width="1"/>
+          <g stroke="rgba(245,245,240,.10)"><line x1="-90" y1="0" x2="90" y2="0"/><line x1="0" y1="-90" x2="0" y2="90"/></g>
+          <g stroke="rgba(245,245,240,.10)"><line x1="-63" y1="-63" x2="63" y2="63"/><line x1="63" y1="-63" x2="-63" y2="63"/></g>
+          <polygon points="-90,0 0,-90 90,0 0,90" fill="none" stroke="rgba(245,245,240,.30)" stroke-width="1"/>
+          <polygon points="-63,-63 63,-63 63,63 -63,63" fill="none" stroke="rgba(245,245,240,.16)" stroke-width="1"/>
+          <g font-family="Spectral, serif" font-weight="300" text-anchor="middle" fill="#5a5a62">
+            <text x="-63" y="-57" font-size="13">6</text>
+            <text x="63" y="-57" font-size="13">9</text>
+            <text x="63" y="69" font-size="13">9</text>
+            <text x="-63" y="69" font-size="13">6</text>
+            <text x="-90" y="6" font-size="16" fill="#8a8a90">21</text>
+            <text x="0" y="-84" font-size="16" fill="#8a8a90">3</text>
+            <text x="90" y="6" font-size="16" fill="#8a8a90">6</text>
+            <text x="0" y="96" font-size="16" fill="#8a8a90">3</text>
+            <text y="8" font-size="22" fill="#c8a24a" font-style="italic">6</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="modules">
+        <div class="mod">
+          <div class="top"><span class="ttl">Личность</span><span class="arc">21</span></div>
+          <div class="txt">Ты — <em style="font-style:italic;color:var(--ink)">человек-итог.</em> В тебе зрелость и масштаб, которые чувствуются сразу. Тебе тесно в малом.</div>
+          <span class="more">читать полностью <svg class="ic"><use href="#i-arrow"/></svg></span>
+        </div>
+        <div class="mod">
+          <div class="top"><span class="ttl">Любовь</span><span class="arc">6</span></div>
+          <div class="txt">Осознанный выбор сердцем — твоя главная тема…</div>
+        </div>
+        <div class="mod">
+          <div class="top"><span class="ttl">Деньги</span><span class="arc">12</span></div>
+          <div class="txt">Доход приходит через нестандартность…</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="row">
+          <div class="gbtn"><svg class="ic"><use href="#i-share"/></svg>Поделиться</div>
+          <div class="gbtn">Сохранить</div>
+        </div>
+        <div class="btn filled" style="margin-top:14px">Спросить эксперта</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ЭКРАН 4 · PAYWALL ============ -->
+<div class="col"><div class="label">04 · подписка</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="close">✕</div>
+      <div style="margin-top:16px">
+        <div class="kicker">premium-доступ</div>
+        <h1 style="font-size:30px;margin-top:12px">Открой <em>глубину.</em></h1>
+        <div class="sub">Полный разбор, эксперт, личное пространство.</div>
+      </div>
+
+      <div class="tiers">
+        <div class="tier">
+          <div class="h"><span class="nm">Light</span><span class="pr">299&nbsp;₽ <s>/мес</s></span></div>
+          <div class="ds">полный разбор · 3 совместимости/мес · аркан дня</div>
+        </div>
+        <div class="tier best">
+          <div class="badge">выбор большинства</div>
+          <div class="h"><span class="nm">Pro</span><span class="pr">699&nbsp;₽ <s>/мес</s></span></div>
+          <div class="ds">всё из Light · ИИ-эксперт · безлимит разборов · прогноз на год</div>
+        </div>
+        <div class="tier">
+          <div class="h"><span class="nm">Premium</span><span class="pr">1990&nbsp;₽ <s>/мес</s></span></div>
+          <div class="ds">всё из Pro · ежемесячный PDF · закрытый канал · ИИ-дневник</div>
+        </div>
+      </div>
+
+      <div class="feats">
+        <div class="fli"><span class="n">01</span>Развёрнутые разборы всех позиций</div>
+        <div class="fli"><span class="n">02</span>ИИ-эксперт отвечает по твоей матрице</div>
+        <div class="fli"><span class="n">03</span>Сохранение матриц своих и близких</div>
+      </div>
+
+      <div class="btn filled">Оформить Pro · 699 ₽</div>
+      <div class="hint">оплата через Telegram Stars · отмена в любой момент</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
